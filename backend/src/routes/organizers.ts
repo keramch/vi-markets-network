@@ -6,6 +6,7 @@ import { requireAuth, isAdminUser } from "../middleware/auth";
 import { ownsListing, sanitizeListingUpdate } from "../utils/listingAccess";
 import { checkListingUrls } from "../utils/urlSafety";
 import { slugify } from "../utils/slug";
+import { shapeListing } from "../utils/verification";
 
 // Organizers (OD-16): the people or groups who put markets on, e.g. a farmers
 // market society or an arts council. Until stage 1 (T128) these were stored as
@@ -40,13 +41,13 @@ router.get("/", async (req, res) => {
       .filter(doc => callerIsAdmin || doc.data().status !== "archived")
       .map(doc => (doc.data().pageHidden === true && !callerIsAdmin && doc.data().ownerId !== req.user?.uid
         ? { id: doc.id, pageHidden: true, status: doc.data().status }
-        : {
+        : shapeListing({
             id: doc.id,
             ...doc.data(),
             ownerFoundingMember: foundingUids.has(doc.data().ownerId),
             // Approved reviews from the reviews collection (computed, never stored)
             reviews: reviewsByEntity.get(doc.id) ?? [],
-          }));
+          }, callerIsAdmin)));
     res.json(organizers);
   } catch (err) {
     console.error("Error fetching organizers:", err);
@@ -138,7 +139,7 @@ router.patch("/:id", requireAuth, async (req, res) => {
       console.error('Brevo market type sync failed (non-fatal):', brevoErr);
     }
 
-    res.json({ id: updated.id, ...updated.data() });
+    res.json(shapeListing({ id: updated.id, ...updated.data() }, callerIsAdmin));
   } catch (err) {
     console.error("Error updating organizer:", err);
     res.status(500).json({ error: "Failed to update organizer" });

@@ -18,6 +18,7 @@ import brevoRouter from "./routes/brevo";
 import stripeRouter from "./routes/stripe";
 import contactRouter from "./routes/contact";
 import sharePreviewRouter from "./routes/sharePreview";
+import verificationRouter from "./routes/verification";
 import { attachUser } from "./middleware/auth";
 
 const app = express();
@@ -95,6 +96,8 @@ app.use("/follows", followsRouter);
 app.use("/brevo", brevoRouter);
 app.use("/contact", contactRouter);
 app.use("/share-preview", sharePreviewRouter);
+// Hand checks (T151): admins only
+app.use("/verification", verificationRouter);
 
 app.listen(PORT, () => {
   console.log(`Server listening on http://localhost:${PORT}`);

@@ -1,10 +1,12 @@
 import { Router } from "express";
+import admin from "firebase-admin";
 import { db } from "../firebase";
 import { requireAuth, isAdminUser } from "../middleware/auth";
 import { ownsListing } from "../utils/listingAccess";
 import { sanitizeMarketInput } from "../utils/marketInput";
 import { getApprovedReviewsByEntity } from "../utils/reviews";
 import { slugify, firstFreeSlug } from "../utils/slug";
+import { getVerifiedOrganizerIds, getOrganizerData, isMarketVerified, logVerification, shapeMarket, shapeVerification } from "../utils/verification";
 
 // Markets (OD-16): the event people go to — one-off, on several dates, or
 // repeating. A market may have an organizer (organizerId) or be unclaimed
@@ -64,12 +66,17 @@ router.get("/", async (req, res) => {
     if (organizerId) query = query.where("organizerId", "==", organizerId);
     if (effectiveStatus) query = query.where("status", "==", effectiveStatus);
 
-    const [snapshot, reviewsByEntity] = await Promise.all([query.get(), getApprovedReviewsByEntity()]);
-    const markets = snapshot.docs.map(doc => ({
+    const [snapshot, reviewsByEntity, verifiedOrganizerIds] = await Promise.all([
+      query.get(),
+      getApprovedReviewsByEntity(),
+      getVerifiedOrganizerIds(),
+    ]);
+    // verified: checked by hand, itself or through its organizer (T151)
+    const markets = snapshot.docs.map(doc => shapeMarket({
       id: doc.id,
       ...doc.data(),
       reviews: reviewsByEntity.get(doc.id) ?? [],
-    }));
+    }, verifiedOrganizerIds, callerIsAdmin));
     return res.json(markets);
   } catch (err) {
     console.error("Error fetching markets:", err);
@@ -87,7 +94,11 @@ router.get("/:id", async (req, res) => {
     if (data.status !== "published" && !(await canManageOrganizerMarkets(req.user?.uid, data.organizerId))) {
       return res.status(404).json({ error: "Market not found" });
     }
-    return res.json({ id: doc.id, ...data });
+    const [callerIsAdmin, organizer] = await Promise.all([
+      req.user ? isAdminUser(req.user.uid) : Promise.resolve(false),
+      getOrganizerData(data.organizerId),
+    ]);
+    return res.json(shapeVerification({ id: doc.id, ...data }, isMarketVerified(data, organizer), callerIsAdmin));
   } catch (err) {
     console.error("Error fetching market:", err);
     return res.status(500).json({ error: "Failed to fetch market" });
@@ -138,7 +149,7 @@ router.post("/", requireAuth, async (req, res) => {
       updatedAt: now,
     };
     const docRef = await db.collection("markets").add(data);
-    return res.status(201).json({ id: docRef.id, ...data });
+    return res.status(201).json({ id: docRef.id, ...data, verified: isMarketVerified(data, await getOrganizerData(organizerId)) });
   } catch (err) {
     console.error("Error creating market:", err);
     return res.status(500).json({ error: "Failed to create market" });
@@ -181,7 +192,7 @@ router.post("/from-vendor", requireAuth, async (req, res) => {
       updatedAt: now,
     };
     const docRef = await db.collection("markets").add(data);
-    return res.status(201).json({ id: docRef.id, ...data });
+    return res.status(201).json({ id: docRef.id, ...data, verified: false });
   } catch (err) {
     console.error("Error creating market from vendor:", err);
     return res.status(500).json({ error: "Failed to add market" });
@@ -223,8 +234,25 @@ router.patch("/:id", requireAuth, async (req, res) => {
     if ("dateSources" in updates) await docRef.update({ dateSources: updates.dateSources });
     const { dateSources: _d, ...rest } = updates;
     await docRef.set({ ...rest, updatedAt: now }, { merge: true });
+
+    // A hand check was of who ran it, so it doesn't carry over to a new organizer (T151)
+    const organizerChanged = "organizerId" in updates && (updates.organizerId ?? null) !== (current.organizerId ?? null);
+    if (organizerChanged && current.verification) {
+      await docRef.update({ verification: admin.firestore.FieldValue.delete() });
+      await logVerification({
+        collection: "markets",
+        recordId: id,
+        action: "cleared_organizer_change",
+        by: req.user!.uid,
+        previous: current.verification,
+        note: `Organizer changed from ${current.organizerId ?? "none"} to ${updates.organizerId ?? "none"}`,
+      });
+    }
+
     const updated = await docRef.get();
-    return res.json({ id: updated.id, ...updated.data() });
+    const updatedData = updated.data()!;
+    const verified = isMarketVerified(updatedData, await getOrganizerData(updatedData.organizerId));
+    return res.json(shapeVerification({ id: updated.id, ...updatedData }, verified, access === "admin"));
   } catch (err) {
     console.error("Error updating market:", err);
     return res.status(500).json({ error: "Failed to update market" });

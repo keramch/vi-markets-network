@@ -13,7 +13,13 @@ export async function ownsListing(uid: string, collection: ListingCollection, id
 
 // Never stored — computed on read (id is the doc ID; ownerFoundingMember and
 // reviews are added by GET /organizers and GET /vendors from other collections)
-const COMPUTED_LISTING_FIELDS = ["id", "ownerFoundingMember", "reviews"];
+// verified is computed too (utils/verification.ts).
+const COMPUTED_LISTING_FIELDS = ["id", "ownerFoundingMember", "reviews", "verified"];
+
+// Never written by a profile save, even an admin's: the profile editor sends
+// the whole listing back, so a save from an old page could undo a newer hand
+// check. Only routes/verification.ts writes it (T151).
+const NEVER_SAVED_FIELDS = ["verification"];
 
 // The only fields an owner may change on their own listing (T101). Everything
 // else is admin-only: ownership (ownerId, organizerUid, coManagerUids), status,
@@ -71,7 +77,7 @@ export function sanitizeListingUpdate(
   collection: ListingCollection,
 ): Record<string, unknown> {
   const clean = { ...updates };
-  for (const key of COMPUTED_LISTING_FIELDS) delete clean[key];
+  for (const key of [...COMPUTED_LISTING_FIELDS, ...NEVER_SAVED_FIELDS]) delete clean[key];
   if (!callerIsAdmin) {
     for (const key of Object.keys(clean)) {
       if (!OWNER_EDITABLE_FIELDS[collection].has(key)) delete clean[key];

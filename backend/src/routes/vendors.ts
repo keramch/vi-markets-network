@@ -5,24 +5,26 @@ import { getApprovedReviewsByEntity } from "../utils/reviews";
 import { requireAuth, isAdminUser } from "../middleware/auth";
 import { ownsListing, sanitizeListingUpdate } from "../utils/listingAccess";
 import { checkListingUrls } from "../utils/urlSafety";
+import { shapeListing } from "../utils/verification";
 
 const router = Router();
 
 // GET /vendors → return all vendors
-router.get("/", async (_req, res) => {
+router.get("/", async (req, res) => {
   try {
-    const [snapshot, foundingUids, reviewsByEntity] = await Promise.all([
+    const [snapshot, foundingUids, reviewsByEntity, callerIsAdmin] = await Promise.all([
       db.collection("vendors").get(),
       getFoundingMemberUids(),
       getApprovedReviewsByEntity(),
+      req.user ? isAdminUser(req.user.uid) : Promise.resolve(false),
     ]);
-    const vendors = snapshot.docs.map(doc => ({
+    const vendors = snapshot.docs.map(doc => shapeListing({
       id: doc.id,
       ...doc.data(),
       ownerFoundingMember: foundingUids.has(doc.data().ownerId),
       // Approved reviews from the reviews collection (computed, never stored)
       reviews: reviewsByEntity.get(doc.id) ?? [],
-    }));
+    }, callerIsAdmin));
     res.json(vendors);
   } catch (err) {
     console.error("Error fetching vendors:", err);
@@ -102,7 +104,7 @@ router.patch("/:id", requireAuth, async (req, res) => {
     }
     // ── End Brevo sync ────────────────────────────────────────────────────────
 
-    res.json({ id: updated.id, ...updated.data() });
+    res.json(shapeListing({ id: updated.id, ...updated.data() }, callerIsAdmin));
   } catch (err) {
     console.error("Error updating vendor:", err);
     res.status(500).json({ error: "Failed to update vendor" });
