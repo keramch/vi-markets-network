@@ -1350,7 +1350,7 @@ const App: React.FC = () => {
       {showVerifiedToast && (
         <div className="fixed top-6 left-1/2 -translate-x-1/2 z-50 bg-white border border-green-200 shadow-lg rounded-full px-6 py-3 flex items-center gap-3 text-sm font-medium text-green-800">
           <CheckCircleIcon className="w-5 h-5 text-green-500" />
-          Your email has been verified — welcome to VI Markets!
+          Your email is confirmed — welcome to VI Markets!
         </div>
       )}
       <Header
