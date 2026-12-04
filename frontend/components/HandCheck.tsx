@@ -14,13 +14,14 @@ const shortDate = (iso?: string) =>
 
 const methodLabel = (m?: VerificationMethod) => (m ? VERIFICATION_METHOD_LABELS[m] ?? m : 'Method not recorded');
 
-// The small tag used in HQ lists
+// The small tag used in HQ lists. It reads the same however the check was
+// made (Kera, Dec 4); only the hover text says when it came from the organizer.
 export const HandCheckedTag: React.FC<{ throughOrganizer?: boolean }> = ({ throughOrganizer }) => (
   <span
     className="text-sm px-2 py-0.5 rounded-full bg-brand-cream text-brand-light-blue border border-brand-light-blue/30 whitespace-nowrap"
     title={throughOrganizer ? 'Hand-checked through its organizer' : 'Hand-checked by VI Markets'}
   >
-    ✓ Hand-checked{throughOrganizer ? ' (organizer)' : ''}
+    ✓ Hand-checked
   </span>
 );
 
