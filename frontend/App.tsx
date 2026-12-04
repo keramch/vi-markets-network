@@ -2,13 +2,13 @@
 
 import React, { useState, useMemo, useEffect } from 'react';
 import { useSpamGuard, type SpamGuardFields } from './components/SpamGuard';
-import type { View, Organizer, Vendor, User, Review, NotificationSettings, Application, MemberStatus, SubscriptionTier, Market } from './types';
+import type { View, Organizer, Vendor, User, Review, NotificationSettings, Application, MemberStatus, SubscriptionTier, Market, Verification } from './types';
 import { Routes, Route, Navigate, useNavigate, useParams, useLocation } from 'react-router-dom';
 import * as api from './services/api.live';
 import { onAuthStateChanged, signOut, sendPasswordResetEmail, verifyPasswordResetCode, confirmPasswordReset, applyActionCode, checkActionCode } from 'firebase/auth';
 import { firebaseAuth } from './services/firebase';
 import { signInWithGoogle, isInAppBrowser } from './services/googleAuth';
-import { PASSWORD_POLICY_MESSAGE, nextOccurrence, marketPath, rememberBrowseList } from './utils';
+import { PASSWORD_POLICY_MESSAGE, nextOccurrence, marketPath, rememberBrowseList, isMarketVerified } from './utils';
 import ProfileNav from './components/ProfileNav';
 
 import Header from './components/Header';
@@ -26,6 +26,7 @@ import CalendarView from './components/CalendarView';
 import MarketPage from './components/MarketPage';
 import NotificationToast from './components/NotificationToast';
 import AdminPanel from './components/AdminPanel';
+import type { HqTab } from './components/AdminPanel';
 import Promotions from './components/Promotions';
 import NotificationSettingsComponent from './components/NotificationSettings';
 import MyApplications from './components/MyApplications';
@@ -423,7 +424,7 @@ const App: React.FC = () => {
   const [isAuthReady, setIsAuthReady] = useState(false);
   const [showCookieBanner, setShowCookieBanner] = useState(false);
   const [showVerifiedToast, setShowVerifiedToast] = useState(false);
-  const [adminActiveTab, setAdminActiveTab] = useState<'reviews' | 'memberships' | 'unclaimed'>('reviews');
+  const [adminActiveTab, setAdminActiveTab] = useState<HqTab>('reviews');
 
   const [footerFirstName, setFooterFirstName] = useState('');
   const [footerEmail, setFooterEmail] = useState('');
@@ -1150,6 +1151,33 @@ const App: React.FC = () => {
     }
   };
 
+  // HQ › a hand check was set or removed (T151). The server already saved it;
+  // this keeps HQ's lists in step. An organizer's check counts for its markets.
+  const handleVerificationChanged = (collection: 'markets' | 'organizers' | 'vendors', id: string, verification: Verification | null) => {
+    const apply = <T extends { id: string; verified?: boolean; verification?: Verification }>(item: T): T => {
+      if (item.id !== id) return item;
+      const { verification: _old, ...rest } = item;
+      return (verification ? { ...rest, verification, verified: true } : { ...rest, verified: false }) as T;
+    };
+    if (collection === 'vendors') {
+      setVendors(prev => prev.map(apply));
+    } else if (collection === 'organizers') {
+      setOrganizers(prev => prev.map(apply));
+      setMarkets(prev => prev.map(m => m.organizerId === id
+        ? { ...m, verified: isMarketVerified(m, { verification: verification ?? undefined }) }
+        : m));
+    } else {
+      setMarkets(prev => prev.map(m => {
+        if (m.id !== id) return m;
+        const { verification: _old, ...rest } = m;
+        const next: Market = verification ? { ...rest, verification } : rest;
+        const organizer = m.organizerId ? organizers.find(o => o.id === m.organizerId) : undefined;
+        return { ...next, verified: isMarketVerified(next, organizer) };
+      }));
+    }
+    showNotification(verification ? 'Marked as hand-checked.' : 'Hand check removed.');
+  };
+
   const handleSendAdminMessage = async (to: string, subject: string, body: string): Promise<void> => {
       await api.sendAdminMessage(to, subject, body);
       showNotification(`Message sent to ${to}.`);
@@ -1588,6 +1616,7 @@ const App: React.FC = () => {
                   onCreateMarket={handleCreateMarketAsAdmin}
                   onMarketSaved={handleMarketSaved}
                   onDeleteMarket={handleDeleteUnclaimedMarket}
+                  onVerificationChanged={handleVerificationChanged}
                   initialTab={adminActiveTab}
                   onTabChange={setAdminActiveTab}
                 />

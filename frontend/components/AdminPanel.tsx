@@ -1,8 +1,14 @@
 
 import React, { useState, useEffect } from 'react';
-import type { Organizer, Vendor, Review, User, MemberStatus, Market } from '../types';
+import type { Organizer, Vendor, Review, User, MemberStatus, Market, Verification } from '../types';
 import { CheckIcon, TrashIcon, AlertCircleIcon, UsersIcon, RibbonIcon, MapPinIcon, TagIcon, SearchIcon, XIcon } from './Icons';
 import UnclaimedMarkets from './UnclaimedMarkets';
+import AllMarkets from './AllMarkets';
+import { HandCheckDialog, HandCheckedTag } from './HandCheck';
+import type { VerifiableCollection } from '../services/api.live';
+import { isMarketVerified } from '../utils';
+
+export type HqTab = 'reviews' | 'memberships' | 'unclaimed' | 'markets';
 
 type ReviewEntity = 'market' | 'vendor' | 'organizer';
 
@@ -25,8 +31,9 @@ interface AdminPanelProps {
   onCreateMarket: (data: { name: string; city: string; address: string; marketTypes: string[] }) => Promise<void>;
   onMarketSaved: (market: Market) => void;
   onDeleteMarket: (id: string) => void;
-  initialTab?: 'reviews' | 'memberships' | 'unclaimed';
-  onTabChange?: (tab: 'reviews' | 'memberships' | 'unclaimed') => void;
+  onVerificationChanged: (collection: VerifiableCollection, id: string, verification: Verification | null) => void;
+  initialTab?: HqTab;
+  onTabChange?: (tab: HqTab) => void;
 }
 
 const AdminPanel: React.FC<AdminPanelProps> = ({
@@ -48,12 +55,13 @@ const AdminPanel: React.FC<AdminPanelProps> = ({
   onCreateMarket,
   onMarketSaved,
   onDeleteMarket,
+  onVerificationChanged,
   initialTab = 'reviews',
   onTabChange,
 }) => {
-  const [activeMainTab, setActiveMainTab] = useState<'reviews' | 'memberships' | 'unclaimed'>(initialTab);
+  const [activeMainTab, setActiveMainTab] = useState<HqTab>(initialTab);
 
-  const switchTab = (tab: 'reviews' | 'memberships' | 'unclaimed') => {
+  const switchTab = (tab: HqTab) => {
     setActiveMainTab(tab);
     onTabChange?.(tab);
   };
@@ -75,6 +83,19 @@ const AdminPanel: React.FC<AdminPanelProps> = ({
   const [msgError, setMsgError] = useState('');
 
   useEffect(() => { setMemberPage(1); }, [memberSearch]);
+
+  // Hand check window (T151): one at a time, for a market, organizer or vendor
+  const [handCheck, setHandCheck] = useState<{ collection: VerifiableCollection; id: string } | null>(null);
+  const handCheckRecord = !handCheck ? null
+    : handCheck.collection === 'markets' ? markets.find(m => m.id === handCheck.id)
+    : handCheck.collection === 'organizers' ? organizers.find(o => o.id === handCheck.id)
+    : vendors.find(v => v.id === handCheck.id);
+  const handCheckOrganizer = handCheck?.collection === 'markets' && handCheckRecord && (handCheckRecord as Market).organizerId
+    ? organizers.find(o => o.id === (handCheckRecord as Market).organizerId)
+    : undefined;
+  const organizerCheckedName = handCheckOrganizer && isMarketVerified({ organizerId: handCheckOrganizer.id }, handCheckOrganizer)
+    ? (handCheckOrganizer.name || '')
+    : undefined;
 
   // Close dropdown on outside click
   useEffect(() => {
@@ -211,6 +232,16 @@ const AdminPanel: React.FC<AdminPanelProps> = ({
           >
             <MapPinIcon className="w-5 h-5" /> Unclaimed Markets
           </button>
+          <button
+            onClick={() => switchTab('markets')}
+            className={`${
+              activeMainTab === 'markets'
+                ? 'border-brand-blue text-brand-blue'
+                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+            } flex items-center gap-2 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm`}
+          >
+            <CheckIcon className="w-5 h-5" /> All Markets
+          </button>
         </nav>
       </div>
 
@@ -223,6 +254,17 @@ const AdminPanel: React.FC<AdminPanelProps> = ({
           onSaved={onMarketSaved}
           onDelete={onDeleteMarket}
           onCreate={onCreateMarket}
+          onHandCheck={m => setHandCheck({ collection: 'markets', id: m.id })}
+        />
+      )}
+
+      {activeMainTab === 'markets' && (
+        <AllMarkets
+          markets={markets}
+          organizers={organizers}
+          onHandCheck={m => setHandCheck({ collection: 'markets', id: m.id })}
+          onOpenOrganizerMarkets={onOpenOrganizerMarkets}
+          onOpenUnclaimed={() => switchTab('unclaimed')}
         />
       )}
 
@@ -388,6 +430,7 @@ const AdminPanel: React.FC<AdminPanelProps> = ({
                     {user?.subscription?.foundingMember && (
                       <RibbonIcon className="w-3.5 h-3.5 flex-shrink-0 text-brand-gold" />
                     )}
+                    {member.data.verification && <HandCheckedTag />}
                     <span className="text-sm text-gray-400 truncate">
                       {contactName ? `· ${contactName} · ` : '· '}
                       {user?.email ?? '—'}
@@ -466,6 +509,16 @@ const AdminPanel: React.FC<AdminPanelProps> = ({
                             }}
                           >
                             ⭐ {user?.subscription?.foundingMember ? 'Remove Founding Member' : 'Make Founding Member'}
+                          </button>
+
+                          <button
+                            className={ddItem}
+                            onClick={() => {
+                              setHandCheck({ collection: member.type === 'organizer' ? 'organizers' : 'vendors', id: member.data.id });
+                              setOpenDropdownId(null);
+                            }}
+                          >
+                            ✓ {member.data.verification ? 'Hand check details' : 'Hand check…'}
                           </button>
                         </div>
 
@@ -546,6 +599,17 @@ const AdminPanel: React.FC<AdminPanelProps> = ({
 
         </div>
       )}
+
+      <HandCheckDialog
+        isOpen={!!handCheck && !!handCheckRecord}
+        onClose={() => setHandCheck(null)}
+        collection={handCheck?.collection ?? 'markets'}
+        record={handCheckRecord ?? null}
+        organizerCheckedName={organizerCheckedName}
+        users={users}
+        currentUser={currentUser}
+        onChanged={onVerificationChanged}
+      />
 
       {/* Message modal */}
       {messageTarget && (

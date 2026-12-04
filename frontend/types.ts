@@ -251,6 +251,40 @@ export interface Promotion {
 
 export type MemberStatus = 'active' | 'suspended' | 'archived' | 'unclaimed';
 
+// A hand check (T151): a person at VI Markets checked who is behind a market,
+// organizer or vendor. Only admins set it (HQ) and only admins get the full
+// record back; everyone else gets `verified` (true/false) worked out on the
+// server. For a market, `verified` also covers a check on its organizer.
+// Called "Hand-checked" in HQ; the public wording is still open (OD-17).
+export const VERIFICATION_METHODS = ['invited_by_kera', 'list_match', 'evidence_route', 'vouched', 'other'] as const;
+export type VerificationMethod = typeof VERIFICATION_METHODS[number];
+export const VERIFICATION_METHOD_LABELS: Record<VerificationMethod, string> = {
+  invited_by_kera: 'Invited by Kera',
+  list_match: 'Matched against a list',
+  evidence_route: 'Evidence checked',
+  vouched: 'Vouched for',
+  other: 'Other',
+};
+export interface Verification {
+  status: 'verified';
+  method?: VerificationMethod;
+  at?: string;   // ISO time it was set
+  by?: string;   // admin uid
+  note?: string;
+}
+// One change in a record's hand-check history (admins only, on request)
+export interface VerificationLogEntry {
+  id: string;
+  collection: 'markets' | 'organizers' | 'vendors';
+  recordId: string;
+  action: 'set' | 'cleared' | 'cleared_organizer_change';
+  by: string;
+  at: string;
+  verification?: Verification;
+  previous?: Verification | null;
+  note?: string;
+}
+
 export interface Vendor {
   id: string;
   ownerId?: string;
@@ -277,6 +311,8 @@ export interface Vendor {
   }[];
   isFeatured?: boolean;
   ownerFoundingMember?: boolean; // set by GET /vendors — owner is a founding member
+  verified?: boolean;            // hand-checked (T151), set by the server
+  verification?: Verification;   // admins only
   productHighlights?: string[];
   sustainabilityPractices?: string;
   certifications?: string[];
@@ -326,6 +362,8 @@ export interface Organizer {
   reviews: Review[];
   isFeatured?: boolean;
   ownerFoundingMember?: boolean; // set by GET /markets — owner is a founding member
+  verified?: boolean;            // hand-checked (T151), set by the server
+  verification?: Verification;   // admins only
   amenities?: MarketAmenity[];
   paymentOptions?: PaymentOption[];
   seasonalInfo?: string;
@@ -415,6 +453,8 @@ export interface Market {
   logoUrl?: string;     // carried over from unclaimed listings that had one
   marketType?: string[];
   reviews?: Review[];   // approved reviews, added by GET /markets
+  verified?: boolean;   // hand-checked itself or through its organizer (T151), set by the server
+  verification?: Verification; // the market's own check; admins only
   // 'dates': on each day in schedule.dates; 'recurring': a repeating rule
   type: 'recurring' | 'dates';
   marketTags: MarketTag[];

@@ -5,6 +5,7 @@ import { listedDates, nextOccurrence, recurrenceSummary, marketPath } from '../u
 import Modal from './Modal';
 import MarketEventForm from './MarketEventForm';
 import DiscardChangesDialog from './DiscardChangesDialog';
+import { HandCheckedTag } from './HandCheck';
 
 // HQ › Unclaimed markets (T105, T128): markets with no organizer yet, added by
 // vendors from their profiles or by Kera here. Edit opens the market form (its
@@ -19,6 +20,7 @@ interface UnclaimedMarketsProps {
   onSaved: (market: Market) => void;
   onDelete: (id: string) => void;
   onCreate: (data: { name: string; city: string; address: string; marketTypes: string[] }) => Promise<void>;
+  onHandCheck: (market: Market) => void; // opens HQ's hand check window (T151)
 }
 
 // "St. Mary's Christmas Market" and "St Marys christmas market" compare equal
@@ -27,7 +29,7 @@ const normalize = (name: string) => name.toLowerCase().replace(/&/g, 'and').repl
 const shortDate = (iso: string) =>
   new Date(iso + 'T12:00:00').toLocaleDateString('en-CA', { month: 'short', day: 'numeric', year: 'numeric' });
 
-const UnclaimedMarkets: React.FC<UnclaimedMarketsProps> = ({ markets, organizers, vendors, currentUser, onSaved, onDelete, onCreate }) => {
+const UnclaimedMarkets: React.FC<UnclaimedMarketsProps> = ({ markets, organizers, vendors, currentUser, onSaved, onDelete, onCreate, onHandCheck }) => {
   const [search, setSearch] = useState('');
   const [formOpen, setFormOpen] = useState(false);
   const [name, setName] = useState('');
@@ -181,6 +183,7 @@ const UnclaimedMarkets: React.FC<UnclaimedMarketsProps> = ({ markets, organizers
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <a href={marketPath(m)} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand-light-blue hover:underline">{m.name}</a>
+                    {m.verification && <HandCheckedTag />}
                     {m.status !== 'published' && (
                       <span className="text-sm px-2 py-0.5 rounded-full bg-gray-100 text-gray-700">{m.status === 'draft' ? 'Draft: not public' : m.status}</span>
                     )}
@@ -199,6 +202,9 @@ const UnclaimedMarkets: React.FC<UnclaimedMarketsProps> = ({ markets, organizers
                 <div className="flex items-center gap-2">
                   <button type="button" onClick={() => setEditing(m)} className="min-h-[2.75rem] px-4 rounded-md border border-brand-light-blue text-brand-light-blue text-sm font-semibold hover:bg-brand-cream">
                     Edit
+                  </button>
+                  <button type="button" onClick={() => onHandCheck(m)} className="min-h-[2.75rem] px-4 rounded-md border border-gray-300 text-gray-700 text-sm font-semibold hover:bg-gray-50">
+                    Hand check
                   </button>
                   <button
                     type="button"

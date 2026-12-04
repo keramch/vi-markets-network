@@ -10,7 +10,10 @@ import type {
   NotificationSettings,
   MemberStatus,
   Market,
-  Follow
+  Follow,
+  Verification,
+  VerificationMethod,
+  VerificationLogEntry
 } from "../types";
 
 const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:4000";
@@ -442,6 +445,35 @@ export const archiveMarket = (id: string): Promise<void> => {
 // Admins only, unclaimed markets only: deletes it and vendors' links to it (T133)
 export const deleteMarketPermanently = (id: string): Promise<void> => {
   return request<void>(`/markets/${id}?permanent=1`, { method: "DELETE" });
+};
+
+// ADMIN — hand checks (T151). collection: markets, organizers or vendors.
+
+export type VerifiableCollection = "markets" | "organizers" | "vendors";
+
+export const setVerification = (
+  collection: VerifiableCollection,
+  id: string,
+  data: { method: VerificationMethod; note?: string }
+): Promise<{ id: string; verified: true; verification: Verification }> => {
+  return request(`/verification/${collection}/${id}`, {
+    method: "PUT",
+    body: JSON.stringify(data),
+  });
+};
+
+export const clearVerification = (
+  collection: VerifiableCollection,
+  id: string
+): Promise<{ id: string; verified: false }> => {
+  return request(`/verification/${collection}/${id}`, { method: "DELETE" });
+};
+
+export const getVerificationHistory = (
+  collection: VerifiableCollection,
+  id: string
+): Promise<VerificationLogEntry[]> => {
+  return request<VerificationLogEntry[]>(`/verification/${collection}/${id}/history`);
 };
 
 // ADMIN — hard delete (organizer/vendor + owner user + Firebase Auth)

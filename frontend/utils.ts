@@ -315,6 +315,21 @@ export function recurrenceSummary(event: Market): string {
   }
 }
 
+// ─── Hand checks (T151) ───────────────────────────────────────────────────────
+
+/**
+ * Whether a market counts as hand-checked: checked itself, or through its
+ * organizer. The server works this out and sends it as `market.verified`; this
+ * mirrors the same rule so HQ can update its lists straight after a change.
+ * Only admins get `verification`, so outside HQ read `market.verified`.
+ */
+export function isMarketVerified(
+  market: Pick<Market, 'organizerId' | 'verification'>,
+  organizer: { verified?: boolean; verification?: unknown } | null | undefined,
+): boolean {
+  return !!market.verification || (!!market.organizerId && !!organizer && (organizer.verified === true || !!organizer.verification));
+}
+
 // ─── Market page links ────────────────────────────────────────────────────────
 
 /**
