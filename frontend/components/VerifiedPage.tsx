@@ -8,9 +8,9 @@ const VerifiedPage: React.FC = () => {
     <div className="min-h-screen bg-brand-cream flex items-center justify-center px-4">
       <div className="bg-white rounded-2xl shadow-lg max-w-md w-full p-10 text-center">
         <div className="text-5xl mb-4">🎉</div>
-        <h1 className="font-serif text-3xl text-brand-blue mb-3">You're verified!</h1>
+        <h1 className="font-serif text-3xl text-brand-blue mb-3">Your email is confirmed!</h1>
         <p className="text-gray-600 mb-6">
-          Your email address has been confirmed. You're all set to explore VI Markets.
+          Thanks for confirming your email address. You're all set to explore VI Markets.
         </p>
         <button
           onClick={() => navigate('/')}
