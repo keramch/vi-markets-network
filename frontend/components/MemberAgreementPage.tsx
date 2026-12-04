@@ -15,7 +15,7 @@ const MemberAgreementPage: React.FC = () => {
       </div>
 
       <div className="container mx-auto px-4 py-12 max-w-3xl">
-        <p className="text-sm text-gray-500 mb-10">Effective date: March 20, 2026</p>
+        <p className="text-sm text-gray-500 mb-10">Effective date: December 4, 2026</p>
 
         <section className="mb-10">
           <h2 className="text-2xl font-serif text-brand-blue mb-4">About This Agreement</h2>
@@ -104,7 +104,8 @@ const MemberAgreementPage: React.FC = () => {
             {[
               'We do not guarantee that your profile will result in vendor bookings, market applications, sales, or any specific business outcome',
               'We do not mediate or manage relationships between markets and vendors',
-              'We do not verify the accuracy of information posted by other members',
+              'We do not guarantee the accuracy of information posted by other members, including members whose listings have been hand-checked (see Hand-Checked Listings in our Terms of Use)',
+              'We are not a party to, and are not responsible for, dealings between members or with the public, including booth fees, deposits, payments, and sales',
               'We do not guarantee continuous or error-free access to the platform',
               'We are not responsible for decisions you make based on information found on VI Markets',
             ].map((item) => (

@@ -15,7 +15,7 @@ const TermsOfUsePage: React.FC = () => {
       </div>
 
       <div className="container mx-auto px-4 py-12 max-w-3xl">
-        <p className="text-sm text-gray-500 mb-10">Effective date: March 20, 2026</p>
+        <p className="text-sm text-gray-500 mb-10">Effective date: December 4, 2026</p>
 
         <section className="mb-10">
           <h2 className="text-2xl font-serif text-brand-blue mb-4">About These Terms</h2>
@@ -44,7 +44,7 @@ const TermsOfUsePage: React.FC = () => {
           </p>
           <ul className="space-y-3 text-gray-700 mb-4">
             {[
-              'Listings on VI Markets are created and maintained by markets and vendors themselves. VI Markets does not verify the accuracy, completeness, or reliability of any listing',
+              'Listings on VI Markets are created and maintained by market organizers and vendors, and some markets are added by vendors or by VI Markets on a market\'s behalf. VI Markets does not guarantee the accuracy, completeness, or reliability of any listing, including listings that have been hand-checked (see below)',
               'Vendor and market information — including locations, hours, products, and event dates — may be out of date. Always confirm details directly with the market or vendor before making plans',
               'Reviews on VI Markets are submitted by registered members and reflect their personal opinions. VI Markets does not verify, endorse, or take responsibility for the content of any review',
               'Saved favourites are a convenience feature. VI Markets does not guarantee that favourited markets or vendors will remain active, accurate, or available',
@@ -101,7 +101,60 @@ const TermsOfUsePage: React.FC = () => {
             ))}
           </ul>
           <p className="text-gray-700 leading-relaxed">
-            Any relationships, agreements, or disputes between markets, vendors, and the public are entirely between those parties. VI Markets has no role in and accepts no responsibility for those interactions.
+            Any relationships, agreements, or disputes between markets, organizers, vendors, and the public are entirely between those parties. VI Markets has no role in and accepts no responsibility for those interactions.
+          </p>
+        </section>
+
+        <section className="mb-10">
+          <h2 className="text-2xl font-serif text-brand-blue mb-4">Hand-Checked Listings</h2>
+          <p className="text-gray-700 leading-relaxed mb-4">
+            Some markets, organizers, and vendors on VI Markets are marked as hand-checked. This means a person at VI Markets has taken reasonable steps to confirm who is behind that listing, for example by knowing them personally, matching them against a public list, or reviewing information they provided. A market may be hand-checked on its own or through the organizer who runs it.
+          </p>
+          <p className="text-gray-700 leading-relaxed mb-4">A hand check is not:</p>
+          <ul className="space-y-2 text-gray-700 mb-4">
+            {[
+              'An endorsement or recommendation of any market, organizer, vendor, product, or service',
+              'A background, criminal, credit, licence, insurance, or food-safety check',
+              'A guarantee that listing details such as dates, times, locations, prices, or fees are accurate or current',
+              'A guarantee that anyone will honour an agreement, deliver what they promise, or behave safely or lawfully',
+            ].map((item) => (
+              <li key={item} className="flex items-start gap-3">
+                <span className="text-brand-gold mt-0.5 flex-shrink-0">✓</span>
+                {item}
+              </li>
+            ))}
+          </ul>
+          <p className="text-gray-700 leading-relaxed mb-4">
+            A hand check reflects what we knew at the time it was made. Circumstances can change after a check, and we may add or remove a hand check at any time, at our discretion.
+          </p>
+          <p className="text-gray-700 leading-relaxed mb-4">
+            We do not guarantee 100% accuracy. Vendors, markets, and organizers that have been hand-checked have been so to the best of our ability, but we, too, are human. Please always exercise your own best judgement when engaging with anyone.
+          </p>
+          <p className="text-gray-700 leading-relaxed">
+            If something about a listing doesn't seem right, please tell us at {email}
+          </p>
+        </section>
+
+        <section className="mb-10">
+          <h2 className="text-2xl font-serif text-brand-blue mb-4">Dealing With Other People</h2>
+          <p className="text-gray-700 leading-relaxed mb-4">
+            VI Markets connects shoppers, vendors, markets, and organizers, but we are not a party to any dealings between them. You are solely responsible for your interactions with anyone you meet through VI Markets, online or in person. This includes, for example:
+          </p>
+          <ul className="space-y-2 text-gray-700 mb-4">
+            {[
+              'Booth fees, deposits, vendor applications, and any other payments between vendors and markets or organizers',
+              'Purchases, refunds, and the quality or safety of any product or service',
+              'Market cancellations, changes, and what happens at any market or event',
+              'Any agreement, communication, or dispute between members, or between members and the public',
+            ].map((item) => (
+              <li key={item} className="flex items-start gap-3">
+                <span className="text-brand-gold mt-0.5 flex-shrink-0">✓</span>
+                {item}
+              </li>
+            ))}
+          </ul>
+          <p className="text-gray-700 leading-relaxed">
+            Before paying a booth fee or deposit, or sharing personal or payment details, confirm who you are dealing with directly, through a channel you trust. If you believe someone is using VI Markets to commit fraud, please tell us at {email}, and report it to the police where appropriate.
           </p>
         </section>
 
@@ -194,10 +247,16 @@ const TermsOfUsePage: React.FC = () => {
         <section className="mb-10">
           <h2 className="text-2xl font-serif text-brand-blue mb-4">Limitation of Liability</h2>
           <p className="text-gray-700 leading-relaxed mb-3">
-            To the fullest extent permitted by BC law, VI Markets is not liable for any direct, indirect, incidental, or consequential damages arising from your use of the platform — including but not limited to lost business, missed market opportunities, failed sales, or disputes between markets, vendors, and the public.
+            To the fullest extent permitted by BC law, VI Markets is not liable for any direct, indirect, incidental, or consequential damages arising from your use of the platform — including but not limited to lost business, missed market opportunities, failed sales, lost booth fees or deposits, fraud or misrepresentation by another person, reliance on a listing or a hand check, or disputes between markets, organizers, vendors, and the public.
           </p>
           <p className="text-gray-700 leading-relaxed">
             Our total liability to you for any claim arising from your use of VI Markets shall not exceed the amount you paid to VI Markets in the 12 months preceding the claim.
+          </p>
+          <p className="text-gray-700 leading-relaxed mt-3">
+            You agree to indemnify and hold harmless VI Markets from any claims, losses, or costs, including reasonable legal fees, that arise from your content, your use of the platform, your dealings with other people, or your breach of these terms.
+          </p>
+          <p className="text-gray-700 leading-relaxed mt-3">
+            Nothing in these terms limits any rights you have that cannot be limited under the law that applies to you.
           </p>
         </section>
 
