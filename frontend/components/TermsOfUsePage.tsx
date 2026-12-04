@@ -95,7 +95,7 @@ const TermsOfUsePage: React.FC = () => {
               'Responsible for decisions made by anyone based on information found on this platform',
             ].map((item) => (
               <li key={item} className="flex items-start gap-3">
-                <span className="text-brand-gold mt-0.5 flex-shrink-0">✓</span>
+                <span className="text-brand-gold mt-0.5 flex-shrink-0" aria-hidden="true">✕</span>
                 {item}
               </li>
             ))}
@@ -108,7 +108,7 @@ const TermsOfUsePage: React.FC = () => {
         <section className="mb-10">
           <h2 className="text-2xl font-serif text-brand-blue mb-4">Hand-Checked Listings</h2>
           <p className="text-gray-700 leading-relaxed mb-4">
-            Some markets, organizers, and vendors on VI Markets are marked as hand-checked. This means a person at VI Markets has taken reasonable steps to confirm who is behind that listing, for example by knowing them personally, matching them against a public list, or reviewing information they provided. A market may be hand-checked on its own or through the organizer who runs it.
+            Markets, organizers, and vendors labelled "hand-checked" have been reviewed by a VI Markets administrator, who has taken reasonable steps to confirm who is behind the listing, for example by knowing them personally, matching them against a public list, or reviewing information they provided. Once an organizer has been hand-checked, the markets they run are labelled hand-checked too.
           </p>
           <p className="text-gray-700 leading-relaxed mb-4">A hand check is not:</p>
           <ul className="space-y-2 text-gray-700 mb-4">
@@ -119,7 +119,7 @@ const TermsOfUsePage: React.FC = () => {
               'A guarantee that anyone will honour an agreement, deliver what they promise, or behave safely or lawfully',
             ].map((item) => (
               <li key={item} className="flex items-start gap-3">
-                <span className="text-brand-gold mt-0.5 flex-shrink-0">✓</span>
+                <span className="text-brand-gold mt-0.5 flex-shrink-0" aria-hidden="true">✕</span>
                 {item}
               </li>
             ))}
@@ -195,13 +195,13 @@ const TermsOfUsePage: React.FC = () => {
               'Use VI Markets for any unlawful purpose',
             ].map((item) => (
               <li key={item} className="flex items-start gap-3">
-                <span className="text-brand-gold mt-0.5 flex-shrink-0">✓</span>
+                <span className="text-brand-gold mt-0.5 flex-shrink-0" aria-hidden="true">✕</span>
                 {item}
               </li>
             ))}
           </ul>
           <p className="text-gray-700 leading-relaxed">
-            We reserve the right to suspend or terminate accounts that violate these rules, at our sole discretion, without refund.
+            We reserve the right to suspend or terminate accounts that violate these rules, and to refuse new accounts from anyone who has violated them, at our sole discretion, without refund.
           </p>
         </section>
 
@@ -217,7 +217,7 @@ const TermsOfUsePage: React.FC = () => {
               'That the platform will meet your specific requirements',
             ].map((item) => (
               <li key={item} className="flex items-start gap-3">
-                <span className="text-brand-gold mt-0.5 flex-shrink-0">✓</span>
+                <span className="text-brand-gold mt-0.5 flex-shrink-0" aria-hidden="true">✕</span>
                 {item}
               </li>
             ))}

@@ -110,7 +110,7 @@ const MemberAgreementPage: React.FC = () => {
               'We are not responsible for decisions you make based on information found on VI Markets',
             ].map((item) => (
               <li key={item} className="flex items-start gap-3">
-                <span className="text-brand-gold mt-0.5 flex-shrink-0">✓</span>
+                <span className="text-brand-gold mt-0.5 flex-shrink-0" aria-hidden="true">✕</span>
                 {item}
               </li>
             ))}
@@ -263,13 +263,13 @@ const MemberAgreementPage: React.FC = () => {
               'Is used for purposes inconsistent with the platform\'s intent',
             ].map((item) => (
               <li key={item} className="flex items-start gap-3">
-                <span className="text-brand-gold mt-0.5 flex-shrink-0">✓</span>
+                <span className="text-brand-gold mt-0.5 flex-shrink-0" aria-hidden="true">✕</span>
                 {item}
               </li>
             ))}
           </ul>
           <p className="text-gray-700 leading-relaxed">
-            In cases of termination for cause, no refund will be issued. In cases where VI Markets terminates an account without cause, a prorated refund will be provided for any unused paid period.
+            In cases of termination for cause, no refund will be issued. In cases where VI Markets terminates an account without cause, a prorated refund will be provided for any unused paid period. We may also refuse new accounts from anyone whose account was terminated for cause.
           </p>
         </section>
 
