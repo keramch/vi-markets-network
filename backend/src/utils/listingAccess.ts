@@ -4,11 +4,23 @@ import { db } from "../firebase";
 
 export type ListingCollection = "organizers" | "vendors";
 
-// True if `uid` owns the organizer/vendor doc (its ownerId field)
+// A suspended or archived organizer or vendor is closed: HQ took it down, so
+// the public doesn't see it and its owner can't change it or its markets.
+// Only HQ (admins) can reopen it. A listing with no status counts as open.
+export function isListingClosed(data: FirebaseFirestore.DocumentData | undefined): boolean {
+  return data?.status === "suspended" || data?.status === "archived";
+}
+
+export const CLOSED_LISTING_MESSAGE =
+  "This account is suspended, so changes can't be saved. Please contact VI Markets.";
+
+// True if `uid` owns the organizer/vendor doc (its ownerId field) and it is
+// open. Every owner right (editing the page, its markets, applications,
+// replying to reviews) goes through here, so suspending closes them all.
 export async function ownsListing(uid: string, collection: ListingCollection, id: string): Promise<boolean> {
   if (!id) return false;
   const doc = await db.collection(collection).doc(id).get();
-  return doc.exists && doc.data()?.ownerId === uid;
+  return doc.exists && doc.data()?.ownerId === uid && !isListingClosed(doc.data());
 }
 
 // Never stored — computed on read (id is the doc ID; ownerFoundingMember and

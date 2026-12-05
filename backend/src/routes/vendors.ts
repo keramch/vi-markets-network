@@ -3,7 +3,7 @@ import { db } from "../firebase";
 import { getFoundingMemberUids } from "../utils/foundingMembers";
 import { getApprovedReviewsByEntity } from "../utils/reviews";
 import { requireAuth, isAdminUser } from "../middleware/auth";
-import { ownsListing, sanitizeListingUpdate } from "../utils/listingAccess";
+import { ownsListing, sanitizeListingUpdate, isListingClosed, CLOSED_LISTING_MESSAGE } from "../utils/listingAccess";
 import { checkListingUrls } from "../utils/urlSafety";
 import { shapeListing } from "../utils/verification";
 import { userHasPro, checkFreeLimits } from "../utils/membership";
@@ -19,7 +19,11 @@ router.get("/", async (req, res) => {
       getApprovedReviewsByEntity(),
       req.user ? isAdminUser(req.user.uid) : Promise.resolve(false),
     ]);
-    const vendors = snapshot.docs.map(doc => shapeListing({
+    // A suspended or archived vendor is left out for everyone but its owner
+    // and admins, so nothing about them shows
+    const vendors = snapshot.docs
+      .filter(doc => callerIsAdmin || !isListingClosed(doc.data()) || doc.data().ownerId === req.user?.uid)
+      .map(doc => shapeListing({
       id: doc.id,
       ...doc.data(),
       ownerFoundingMember: foundingUids.has(doc.data().ownerId),
@@ -45,6 +49,9 @@ router.patch("/:id", requireAuth, async (req, res) => {
       return res.status(404).json({ error: "Not found" });
     }
     const callerIsAdmin = await isAdminUser(req.user!.uid);
+    if (!callerIsAdmin && existing.data()?.ownerId === req.user!.uid && isListingClosed(existing.data())) {
+      return res.status(403).json({ error: CLOSED_LISTING_MESSAGE });
+    }
     if (!callerIsAdmin && !(await ownsListing(req.user!.uid, "vendors", id))) {
       return res.status(403).json({ error: "You can only edit your own vendor profile." });
     }

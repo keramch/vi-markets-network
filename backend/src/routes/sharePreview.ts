@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { db } from "../firebase";
+import { isListingClosed } from "../utils/listingAccess";
 
 // GET /share-preview?path=/markets/<slug>, /organizers/<slug> or /vendors/<slug>
 // What a link preview card needs (title, description, image) for one public
@@ -151,7 +152,8 @@ router.get("/", async (req, res) => {
           ? (await db.collection("organizers").doc(market.organizerId).get()).data()
           : undefined;
         // An organizer page that isn't public yet (T140) stays out of the preview
-        const organizer = organizerData?.pageHidden === true ? undefined : organizerData;
+        // and so does a suspended one
+        const organizer = organizerData?.pageHidden === true || isListingClosed(organizerData) ? undefined : organizerData;
         const runBy = organizer?.name || (typeof market.organizedBy === "string" ? market.organizedBy.trim() : "");
         const every = repeats(market) || nextListedDate(market);
         const hours = [shortTime(market.schedule?.startTime), shortTime(market.schedule?.endTime)].filter(Boolean).join(" – ");

@@ -3,7 +3,7 @@ import { db } from "../firebase";
 import { getFoundingMemberUids } from "../utils/foundingMembers";
 import { getApprovedReviewsByEntity } from "../utils/reviews";
 import { requireAuth, isAdminUser } from "../middleware/auth";
-import { ownsListing, sanitizeListingUpdate } from "../utils/listingAccess";
+import { ownsListing, sanitizeListingUpdate, isListingClosed, CLOSED_LISTING_MESSAGE } from "../utils/listingAccess";
 import { checkListingUrls } from "../utils/urlSafety";
 import { slugify } from "../utils/slug";
 import { shapeListing } from "../utils/verification";
@@ -40,7 +40,9 @@ router.get("/", async (req, res) => {
     ]);
     const organizers = snapshot.docs
       .filter(doc => callerIsAdmin || doc.data().status !== "archived")
-      .map(doc => (doc.data().pageHidden === true && !callerIsAdmin && doc.data().ownerId !== req.user?.uid
+      // A suspended organizer (isListingClosed) is hidden the same way; its
+      // markets still count as claimed, so nobody else can take them
+      .map(doc => ((doc.data().pageHidden === true || isListingClosed(doc.data())) && !callerIsAdmin && doc.data().ownerId !== req.user?.uid
         ? { id: doc.id, pageHidden: true, status: doc.data().status }
         : shapeListing({
             id: doc.id,
@@ -68,6 +70,9 @@ router.patch("/:id", requireAuth, async (req, res) => {
       return res.status(404).json({ error: "Not found" });
     }
     const callerIsAdmin = await isAdminUser(req.user!.uid);
+    if (!callerIsAdmin && existing.data()?.ownerId === req.user!.uid && isListingClosed(existing.data())) {
+      return res.status(403).json({ error: CLOSED_LISTING_MESSAGE });
+    }
     if (!callerIsAdmin && !(await ownsListing(req.user!.uid, "organizers", id))) {
       return res.status(403).json({ error: "You can only edit your own organizer profile." });
     }
