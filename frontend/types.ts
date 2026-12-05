@@ -21,6 +21,9 @@ export interface UserSubscription {
   introRate: boolean;
   stripeCustomerId: string | null;
   stripePaymentId: string | null;
+  // Stripe subscription status (T161), set by the server from Stripe. Missing on
+  // older records: see isProActive in utils.ts.
+  status?: 'trialing' | 'active' | 'past_due' | 'canceled' | 'unpaid' | 'incomplete' | 'incomplete_expired' | 'paused';
 }
 
 export interface User {

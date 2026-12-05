@@ -7,6 +7,7 @@ import { ownsListing, sanitizeListingUpdate } from "../utils/listingAccess";
 import { checkListingUrls } from "../utils/urlSafety";
 import { slugify } from "../utils/slug";
 import { shapeListing } from "../utils/verification";
+import { userHasPro, checkFreeLimits } from "../utils/membership";
 
 // Organizers (OD-16): the people or groups who put markets on, e.g. a farmers
 // market society or an arts council. Until stage 1 (T128) these were stored as
@@ -62,7 +63,8 @@ router.patch("/:id", requireAuth, async (req, res) => {
 
   try {
     // Never create a record by editing one that doesn't exist
-    if (!(await db.collection("organizers").doc(id).get()).exists) {
+    const existing = await db.collection("organizers").doc(id).get();
+    if (!existing.exists) {
       return res.status(404).json({ error: "Not found" });
     }
     const callerIsAdmin = await isAdminUser(req.user!.uid);
@@ -70,12 +72,21 @@ router.patch("/:id", requireAuth, async (req, res) => {
       return res.status(403).json({ error: "You can only edit your own organizer profile." });
     }
     const updates = sanitizeListingUpdate((req.body ?? {}) as Record<string, unknown>, callerIsAdmin, "organizers") as Record<string, any>;
+    // Free organizers (T161): application settings are Pro, so a Free save
+    // leaves them as they are (the editor sends the whole page back, so they're
+    // dropped rather than refused), and the Free photo limit applies.
+    if (!callerIsAdmin && !(await userHasPro(req.user!.uid))) {
+      delete updates.applicationFormQuestions;
+      delete updates.allowedVendorCategories;
+      const limitProblem = checkFreeLimits(updates, existing.data() ?? {});
+      if (limitProblem) return res.status(403).json({ error: limitProblem });
+    }
     if ("pageHidden" in updates) {
       if (typeof updates.pageHidden !== "boolean") {
         return res.status(400).json({ error: "pageHidden must be true or false" });
       }
       // A page can only go public with a name (it makes the page's address)
-      const name = "name" in updates ? String(updates.name ?? "").trim() : String((await db.collection("organizers").doc(id).get()).data()?.name ?? "").trim();
+      const name = "name" in updates ? String(updates.name ?? "").trim() : String(existing.data()?.name ?? "").trim();
       if (updates.pageHidden === false && !name) {
         return res.status(400).json({ error: "Please give your organizer page a name before showing it." });
       }

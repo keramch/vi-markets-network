@@ -8,7 +8,7 @@ import PhotoGallery from './PhotoGallery';
 import ProfileChecklist, { type ChecklistItem } from './ProfileChecklist';
 import ReviewForm from './ReviewForm';
 import ContactForm from './ContactForm';
-import { formatTime, upcomingOccurrences, recurrenceSummary, marketPath } from '../utils';
+import { formatTime, upcomingOccurrences, recurrenceSummary, marketPath, isProActive } from '../utils';
 import { Link } from 'react-router-dom';
 import ShareButton from './ShareButton';
 
@@ -53,9 +53,7 @@ const OrganizerProfile: React.FC<OrganizerProfileProps> = ({
   const currentUserVendor = currentUser && currentUser.ownedVendorId
     ? vendors.find(v => v.id === currentUser.ownedVendorId)
     : null;
-  const isProVendor = currentUser?.subscription?.tier === 'pro'
-    || currentUser?.subscription?.tier === 'superPro'
-    || currentUser?.subscription?.foundingMember === true;
+  const isProVendor = isProActive(currentUser?.subscription);
   const hasApplied = applications.some(
     app => app.vendorId === currentUserVendor?.id && app.organizerId === organizer.id
   );

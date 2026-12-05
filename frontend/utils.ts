@@ -1,4 +1,22 @@
-import type { Coordinates, Market, EventException } from './types';
+import type { Coordinates, Market, EventException, UserSubscription } from './types';
+
+// ── Is this member's Pro active? (T161) ───────────────────────────────────────
+// Same rule as backend/src/utils/membership.ts, which the server enforces; keep
+// them the same. Founding members always; a Stripe subscription while trialing,
+// active or past_due (the 30-day grace while Stripe retries a failed renewal);
+// older records without a status until termEnds, or with no end if HQ set Pro
+// by hand.
+const PRO_ACTIVE_STATUSES = ['trialing', 'active', 'past_due'];
+
+export function isProActive(subscription: Partial<UserSubscription> | null | undefined, now = Date.now()): boolean {
+  if (!subscription) return false;
+  if (subscription.foundingMember === true) return true;
+  if (subscription.tier !== 'pro' && subscription.tier !== 'superPro') return false;
+  if (subscription.status) return PRO_ACTIVE_STATUSES.includes(subscription.status);
+  if (!subscription.termEnds) return true;
+  const ends = Date.parse(subscription.termEnds);
+  return Number.isNaN(ends) ? false : ends > now;
+}
 
 /**
  * Calculates the distance between two geographical coordinates in kilometers.

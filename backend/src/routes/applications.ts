@@ -2,6 +2,7 @@ import { Router } from "express";
 import { db } from "../firebase";
 import { requireAuth, isAdminUser } from "../middleware/auth";
 import { ownsListing } from "../utils/listingAccess";
+import { userHasPro } from "../utils/membership";
 
 const router = Router();
 
@@ -62,6 +63,10 @@ router.post("/", requireAuth, async (req, res) => {
   try {
     if (!(await ownsListing(req.user!.uid, "vendors", vendorId))) {
       return res.status(403).json({ error: "You can only apply with your own vendor profile." });
+    }
+    // Applying to markets is a Pro feature (T161)
+    if (!(await userHasPro(req.user!.uid))) {
+      return res.status(403).json({ error: "Applying to markets is part of Pro. Upgrade to apply." });
     }
     const organizer = await db.collection("organizers").doc(organizerId).get();
     if (!organizer.exists || organizer.data()?.status !== "active") {

@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Logo, UserIcon, MegaphoneIcon, SettingsIcon, FileTextIcon, HeartIcon } from './Icons';
 import type { User, View } from '../types';
+import { isProActive } from '../utils';
 
 interface HeaderProps {
   onNavigate: (view: View) => void;
@@ -15,7 +16,7 @@ interface HeaderProps {
 
 const Header: React.FC<HeaderProps> = ({ onNavigate, onMembership, onLogin, onLogout, currentUser }) => {
   const isVendorOwner = !!currentUser?.ownedVendorId;
-  const isProMember = currentUser?.subscription?.tier === 'pro' || currentUser?.subscription?.tier === 'superPro' || currentUser?.subscription?.foundingMember === true;
+  const isProMember = isProActive(currentUser?.subscription);
   const [menuOpen, setMenuOpen] = useState(false);
   // Teal bar on every page except the home page, whose hero is already teal (T120)
   const onColour = useLocation().pathname !== '/';

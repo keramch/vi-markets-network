@@ -6,7 +6,7 @@ import * as api from '../services/api.live';
 import Modal from './Modal';
 import MarketEventForm from './MarketEventForm';
 import DiscardChangesDialog from './DiscardChangesDialog';
-import { marketUrl, listedDates } from '../utils';
+import { marketUrl, listedDates, isProActive } from '../utils';
 
 interface OrganizerHubProps {
   currentUser: User;
@@ -98,7 +98,6 @@ const OrganizerHub: React.FC<OrganizerHubProps> = ({
     }
   };
 
-  const tier = currentUser.subscription?.tier ?? 'free';
   const isFoundingMember = currentUser.subscription?.foundingMember === true;
 
   // ── fetch events ────────────────────────────────────────────────────────────
@@ -206,17 +205,10 @@ const OrganizerHub: React.FC<OrganizerHubProps> = ({
         </span>
       );
     }
-    if (tier === 'pro' || tier === 'superPro') {
+    if (isProActive(currentUser.subscription)) {
       return (
         <span className="text-sm font-medium px-2.5 py-1 rounded-full bg-violet-100 text-violet-700">
           Pro
-        </span>
-      );
-    }
-    if (tier === 'standard') {
-      return (
-        <span className="text-sm font-medium px-2.5 py-1 rounded-full bg-gray-100 text-gray-600">
-          Standard
         </span>
       );
     }

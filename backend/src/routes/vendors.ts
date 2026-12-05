@@ -6,6 +6,7 @@ import { requireAuth, isAdminUser } from "../middleware/auth";
 import { ownsListing, sanitizeListingUpdate } from "../utils/listingAccess";
 import { checkListingUrls } from "../utils/urlSafety";
 import { shapeListing } from "../utils/verification";
+import { userHasPro, checkFreeLimits } from "../utils/membership";
 
 const router = Router();
 
@@ -39,7 +40,8 @@ router.patch("/:id", requireAuth, async (req, res) => {
 
   try {
     // Never create a record by editing one that doesn't exist
-    if (!(await db.collection("vendors").doc(id).get()).exists) {
+    const existing = await db.collection("vendors").doc(id).get();
+    if (!existing.exists) {
       return res.status(404).json({ error: "Not found" });
     }
     const callerIsAdmin = await isAdminUser(req.user!.uid);
@@ -47,6 +49,11 @@ router.patch("/:id", requireAuth, async (req, res) => {
       return res.status(403).json({ error: "You can only edit your own vendor profile." });
     }
     const updates = sanitizeListingUpdate((req.body ?? {}) as Record<string, unknown>, callerIsAdmin, "vendors") as Record<string, any>;
+    // Free members can't add past the Free limits (T161); admins aren't limited
+    if (!callerIsAdmin && !(await userHasPro(req.user!.uid))) {
+      const limitProblem = checkFreeLimits(updates, existing.data() ?? {});
+      if (limitProblem) return res.status(403).json({ error: limitProblem });
+    }
     const urlProblem = checkListingUrls(updates);
     if (urlProblem) {
       return res.status(400).json({ error: urlProblem });

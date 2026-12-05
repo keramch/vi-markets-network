@@ -1,7 +1,7 @@
 
 
 import React, { useState, useEffect } from 'react';
-import { vendorTypeLabel, cleanSocial, socialUrl, socialProblem, SOCIAL_PLATFORMS, SOCIAL_LABEL, type SocialPlatform } from '../utils';
+import { vendorTypeLabel, cleanSocial, socialUrl, socialProblem, SOCIAL_PLATFORMS, SOCIAL_LABEL, isProActive, type SocialPlatform } from '../utils';
 import ReviewRemovalRequest from './ReviewRemovalRequest';
 import type { Organizer, Vendor, Review, Application, User, Market } from '../types';
 import { DayOfWeek, VendorTypes, VendorTags, MarketTags, MarketCategories } from '../types';
@@ -90,8 +90,8 @@ const ProfileManager: React.FC<ProfileManagerProps> = ({
   const [selectedSearchDate, setSelectedSearchDate] = useState('');
   const [dismissedSuggestionId, setDismissedSuggestionId] = useState<string | null>(null);
 
-  const isProMember = user?.subscription?.tier === 'pro' || user?.subscription?.tier === 'superPro' || user?.subscription?.foundingMember === true;
-  const isFreeUser = !user?.subscription?.foundingMember && (user?.subscription?.tier === 'free' || !user?.subscription?.tier);
+  const isProMember = isProActive(user?.subscription);
+  const isFreeUser = !isProMember;
 
   // (The schedule-conflict check between organizers' profile schedules was
   // removed in stage 1, T128: market dates live on markets, OD-06.)

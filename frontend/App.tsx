@@ -8,7 +8,7 @@ import * as api from './services/api.live';
 import { onAuthStateChanged, signOut, sendPasswordResetEmail, verifyPasswordResetCode, confirmPasswordReset, applyActionCode, checkActionCode } from 'firebase/auth';
 import { firebaseAuth } from './services/firebase';
 import { signInWithGoogle, isInAppBrowser } from './services/googleAuth';
-import { PASSWORD_POLICY_MESSAGE, nextOccurrence, marketPath, rememberBrowseList, isMarketVerified } from './utils';
+import { PASSWORD_POLICY_MESSAGE, nextOccurrence, marketPath, rememberBrowseList, isMarketVerified, isProActive } from './utils';
 import ProfileNav from './components/ProfileNav';
 
 import Header from './components/Header';
@@ -1183,10 +1183,7 @@ const App: React.FC = () => {
       showNotification(`Message sent to ${to}.`);
   };
 
-  const isProAccess = (user: User | null) =>
-    user?.subscription?.tier === 'pro' ||
-    user?.subscription?.tier === 'superPro' ||
-    user?.subscription?.foundingMember === true;
+  const isProAccess = (user: User | null) => isProActive(user?.subscription);
 
   const VendorSignUpForm = () => {
     const [logoFiles, setLogoFiles] = useState<File[]>([]);
