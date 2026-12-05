@@ -609,3 +609,14 @@ export const loadTabState = <T,>(key: string, fallback: T): T => {
 export const saveTabState = (key: string, value: unknown): void => {
   try { sessionStorage.setItem(key, JSON.stringify(value)); } catch { /* storage blocked */ }
 };
+
+// ── Organizer page rule (Kera, Dec 5) ────────────────────────────────────────
+// An organizer page goes public by itself once it has a name and an About Us of
+// at least this many characters, and a public page must keep both. The server
+// enforces the same rule (backend/src/utils/listingAccess.ts): keep them equal.
+export const ORGANIZER_ABOUT_MIN = 80;
+
+export function organizerPageMissing(name?: string, about?: string): { name: boolean; about: boolean; aboutLength: number } {
+  const aboutLength = (about ?? '').trim().length;
+  return { name: !(name ?? '').trim(), about: aboutLength < ORGANIZER_ABOUT_MIN, aboutLength };
+}

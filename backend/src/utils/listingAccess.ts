@@ -11,6 +11,20 @@ export function isListingClosed(data: FirebaseFirestore.DocumentData | undefined
   return data?.status === "suspended" || data?.status === "archived";
 }
 
+// An organizer page is public once it has a name and an About Us of at least
+// this many characters (Kera, Dec 5). The server shows it then; owners don't
+// choose. The profile editor shows the same rule (frontend/utils.ts).
+export const ORGANIZER_ABOUT_MIN = 80;
+
+// What an organizer page still needs before it can be public, or null.
+export function organizerPageProblem(name: unknown, about: unknown): string | null {
+  const missing: string[] = [];
+  if (!String(name ?? "").trim()) missing.push("an organizer name");
+  const aboutLength = String(about ?? "").trim().length;
+  if (aboutLength < ORGANIZER_ABOUT_MIN) missing.push(`an About Us of at least ${ORGANIZER_ABOUT_MIN} characters (it has ${aboutLength})`);
+  return missing.length ? `Your organizer page needs ${missing.join(" and ")}.` : null;
+}
+
 export const CLOSED_LISTING_MESSAGE =
   "This account is suspended, so changes can't be saved. Please contact VI Markets.";
 
@@ -65,7 +79,6 @@ const OWNER_EDITABLE_FIELDS: Record<ListingCollection, Set<string>> = {
     "applicationFormQuestions",
     "allowedVendorCategories",
     "externalEventUrl",
-    "pageHidden",
   ]),
   vendors: new Set([
     ...SHARED_OWNER_FIELDS,

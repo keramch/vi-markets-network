@@ -1,7 +1,7 @@
 
 
 import React, { useState, useEffect } from 'react';
-import { vendorTypeLabel, cleanSocial, socialUrl, socialProblem, SOCIAL_PLATFORMS, SOCIAL_LABEL, isProActive, type SocialPlatform } from '../utils';
+import { vendorTypeLabel, cleanSocial, socialUrl, socialProblem, SOCIAL_PLATFORMS, SOCIAL_LABEL, isProActive, ORGANIZER_ABOUT_MIN, organizerPageMissing, type SocialPlatform } from '../utils';
 import ReviewRemovalRequest from './ReviewRemovalRequest';
 import type { Organizer, Vendor, Review, Application, User, Market } from '../types';
 import { DayOfWeek, VendorTypes, VendorTags, MarketTags, MarketCategories } from '../types';
@@ -171,7 +171,21 @@ const ProfileManager: React.FC<ProfileManagerProps> = ({
     : [];
 
   // extra: fields to change on this save only (showing a hidden organizer page, T140)
+  // Organizer page rule (Kera, Dec 5): what a page still needs before it shows
+  const pageNeeds = isOrganizer(formData) ? organizerPageMissing(formData.name, formData.description) : null;
+  const pageIsHidden = isOrganizer(profileData) && !!profileData.pageHidden;
+
   const saveWithUploads = async (extra: Partial<Organizer> = {}) => {
+    // A public organizer page must keep its name and About Us (HQ is exempt).
+    // A hidden one saves as it is, and goes public once both are there.
+    if (pageNeeds && !isAdmin && !pageIsHidden && (pageNeeds.name || pageNeeds.about)) {
+      setShowPageError(pageNeeds.name
+        ? 'Please add your organizer name before saving.'
+        : `Please write at least ${ORGANIZER_ABOUT_MIN} characters in About Us before saving (you have ${pageNeeds.aboutLength}).`);
+      window.scrollTo(0, 0);
+      return;
+    }
+    setShowPageError('');
     setIsSaving(true);
     setSaveSuccess(false);
     setUploadError(null);
@@ -491,31 +505,33 @@ const ProfileManager: React.FC<ProfileManagerProps> = ({
           )}
         </div>
 
-        {/* Made at signup with their first market, not public yet (T140) */}
-        {isOrganizer(profileData) && profileData.pageHidden && (
+        {/* Made at signup with their first market, not public yet (T140). It goes
+            public by itself once it has a name and an About Us (Kera, Dec 5). */}
+        {isOrganizer(profileData) && pageIsHidden && pageNeeds && (
           <div className="bg-brand-cream border border-brand-light-blue/30 rounded-xl p-5 mb-6">
             <h3 className="font-serif text-xl text-brand-blue">Your organizer page isn't on the site yet</h3>
             <p className="mt-1 text-base text-brand-text">
-              Only your markets show for now. Give your organizer page a name below (your group, business or your own name),
-              add anything else you'd like, then show it. Your markets will link to it.
+              Your markets are already on the site. To give your group its own page, fill in:
             </p>
-            {showPageError && <p className="mt-2 text-sm text-red-600" role="alert">{showPageError}</p>}
-            <button
-              type="button"
-              disabled={uploadProgress !== null || isSaving}
-              onClick={() => {
-                if (!(formData.name ?? '').trim()) {
-                  setShowPageError('Please add a name for your organizer page first.');
-                  return;
-                }
-                setShowPageError('');
-                saveWithUploads({ pageHidden: false });
-              }}
-              className="mt-4 min-h-[3rem] px-5 rounded-lg bg-brand-light-blue text-white font-semibold hover:bg-brand-light-blue/90 disabled:opacity-60"
-            >
-              Save and show my organizer page
-            </button>
+            <ul className="mt-2 space-y-1 text-base text-brand-text">
+              <li className="flex gap-2">
+                <span aria-hidden="true" className={pageNeeds.name ? 'text-gray-400' : 'text-brand-light-blue font-bold'}>{pageNeeds.name ? '○' : '✓'}</span>
+                <span>Organizer name{pageNeeds.name ? '' : ' (done)'}</span>
+              </li>
+              <li className="flex gap-2">
+                <span aria-hidden="true" className={pageNeeds.about ? 'text-gray-400' : 'text-brand-light-blue font-bold'}>{pageNeeds.about ? '○' : '✓'}</span>
+                <span>About Us, at least {ORGANIZER_ABOUT_MIN} characters {pageNeeds.about ? `(${pageNeeds.aboutLength} so far)` : '(done)'}</span>
+              </li>
+            </ul>
+            <p className="mt-2 text-base text-brand-text">
+              {pageNeeds.name || pageNeeds.about
+                ? 'Then press Save Changes, and your page goes on the site.'
+                : 'All set: press Save Changes and your page goes on the site.'}
+            </p>
           </div>
+        )}
+        {showPageError && (
+          <p className="mb-6 p-3 rounded-md bg-red-50 text-base text-red-700" role="alert">{showPageError}</p>
         )}
 
         <div className="border-b mb-6">
@@ -626,16 +642,25 @@ const ProfileManager: React.FC<ProfileManagerProps> = ({
                     {isOrganizer(formData) ? (
                         <>
                            <div className="border-t pt-6">
-                                <h3 className="text-lg font-semibold text-brand-blue mb-2">About Us</h3>
-                                <p className="text-xs text-gray-400 mb-1">Describe your market — what makes it special, what shoppers can expect.</p>
+                                <label htmlFor="organizer-about" className="block text-lg font-semibold text-brand-blue mb-2">About Us</label>
+                                <p id="organizer-about-help" className="text-sm text-gray-600 mb-1">
+                                    Who you are and the markets you run: what makes them special, and what shoppers and vendors can expect. At least {ORGANIZER_ABOUT_MIN} characters.
+                                </p>
                                 <HelpTip tip="On iOS Safari, if the microphone button is greyed out, go to Settings › Safari › Microphone and select Ask instead of Allow." />
                                 <textarea
+                                    id="organizer-about"
+                                    aria-describedby="organizer-about-help organizer-about-count"
                                     name="description"
                                     value={formData.description ?? ''}
                                     onChange={handleChange}
                                     rows={4}
                                     className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-3 px-3"
                                 />
+                                <p id="organizer-about-count" className={`text-sm mt-1 ${pageNeeds?.about ? 'text-gray-600' : 'text-brand-light-blue'}`}>
+                                    {pageNeeds?.about
+                                      ? `${pageNeeds.aboutLength} of ${ORGANIZER_ABOUT_MIN} characters needed`
+                                      : `✓ ${pageNeeds?.aboutLength ?? 0} characters`}
+                                </p>
                             </div>
                            <div>
                                 <label className="block text-sm font-medium text-gray-700">Address</label>

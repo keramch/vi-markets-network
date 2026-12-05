@@ -917,10 +917,15 @@ const App: React.FC = () => {
             const wasHidden = !!organizers.find(o => o.id === updatedProfileData.id)?.pageHidden;
             const updatedMarket = await api.updateOrganizer(updatedProfileData.id, updatedProfileData);
             setOrganizers(prev => prev.map(m => m.id === updatedMarket.id ? updatedMarket : m));
-            // Just showed their organizer page (T140): take them to it
+            // Their organizer page just went public (Kera, Dec 5): take them to it
             if (wasHidden && !updatedMarket.pageHidden && updatedMarket.slug) {
                 showNotification("Your organizer page is on the site!");
                 navigate(`/organizers/${updatedMarket.slug}`);
+                return;
+            }
+            // Still hidden: stay in the editor, which lists what's missing
+            if (updatedMarket.pageHidden) {
+                showNotification("Saved. Your organizer page goes on the site once it has a name and About Us.");
                 return;
             }
         } else {
@@ -933,7 +938,8 @@ const App: React.FC = () => {
         showNotification("Your profile has been updated successfully!");
         navigate('/');
     } catch (error) {
-        showNotification("Failed to update profile.");
+        // The server's reason when it gave one (a page rule, a Free limit, a suspension)
+        showNotification(error instanceof api.ApiError && error.status < 500 ? error.message : "Failed to update profile.");
     }
   };
 

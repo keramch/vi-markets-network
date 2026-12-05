@@ -3,7 +3,7 @@ import { db } from "../firebase";
 import { getFoundingMemberUids } from "../utils/foundingMembers";
 import { getApprovedReviewsByEntity } from "../utils/reviews";
 import { requireAuth, isAdminUser } from "../middleware/auth";
-import { ownsListing, sanitizeListingUpdate, isListingClosed, CLOSED_LISTING_MESSAGE } from "../utils/listingAccess";
+import { ownsListing, sanitizeListingUpdate, isListingClosed, CLOSED_LISTING_MESSAGE, organizerPageProblem } from "../utils/listingAccess";
 import { checkListingUrls } from "../utils/urlSafety";
 import { slugify } from "../utils/slug";
 import { shapeListing } from "../utils/verification";
@@ -86,7 +86,21 @@ router.patch("/:id", requireAuth, async (req, res) => {
       const limitProblem = checkFreeLimits(updates, existing.data() ?? {});
       if (limitProblem) return res.status(403).json({ error: limitProblem });
     }
-    if ("pageHidden" in updates) {
+    // Organizer page rule (Kera, Dec 5): a hidden page goes public by itself
+    // once it has a name and an About Us; a public page must keep both.
+    // Owners can't set pageHidden (sanitizeListingUpdate drops it); only HQ can.
+    if (!callerIsAdmin) {
+      const before = existing.data() ?? {};
+      const name = "name" in updates ? updates.name : before.name;
+      const about = "description" in updates ? updates.description : before.description;
+      const problem = organizerPageProblem(name, about);
+      if (before.pageHidden === true) {
+        if (!problem) updates.pageHidden = false;
+      } else if (problem) {
+        return res.status(400).json({ error: problem });
+      }
+    }
+    if (callerIsAdmin && "pageHidden" in updates) {
       if (typeof updates.pageHidden !== "boolean") {
         return res.status(400).json({ error: "pageHidden must be true or false" });
       }

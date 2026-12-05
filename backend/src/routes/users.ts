@@ -5,6 +5,7 @@ import { spamGuard } from "../middleware/spamGuard";
 import { syncMemberToBrevo, syncMemberIfVerified, getNewsletterStatus, removeMemberFromNewsletter, wantsNewsletter } from "../utils/brevoSync";
 import { requireAuth, requireAdmin, isAdminUser } from "../middleware/auth";
 import { slugify } from "../utils/slug";
+import { organizerPageProblem } from "../utils/listingAccess";
 
 const router = Router();
 
@@ -161,14 +162,14 @@ async function createMemberRecords(
       }
       // With no name (the market-first signup, T140) the organizer record is
       // hidden: it gives the member edit rights over their markets, and goes
-      // public once they name it and choose to show it. The slug is made then.
+      // public by itself once it has a name and an About Us (Kera, Dec 5).
       const organizerName = String(businessName ?? "").trim();
       const slug = organizerName ? await generateUniqueSlug(organizerName, "organizers") : "";
       const organizerDoc = {
         ownerId: userId,
         name: organizerName,
         slug,
-        pageHidden: !organizerName,
+        pageHidden: organizerPageProblem(organizerName, description) !== null,
         description: description || "",
         marketTypes: marketCategories || [],
         photos: [],
