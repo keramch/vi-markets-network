@@ -4,6 +4,7 @@ import type { Organizer, Vendor, Review, User, MemberStatus, Market, Verificatio
 import { CheckIcon, TrashIcon, AlertCircleIcon, UsersIcon, RibbonIcon, MapPinIcon, TagIcon, SearchIcon, XIcon } from './Icons';
 import UnclaimedMarkets from './UnclaimedMarkets';
 import AllMarkets from './AllMarkets';
+import Modal from './Modal';
 import { HandCheckDialog, HandCheckedTag } from './HandCheck';
 import type { VerifiableCollection } from '../services/api.live';
 import { isMarketVerified } from '../utils';
@@ -23,7 +24,7 @@ interface AdminPanelProps {
   onResolveReviewRemoval: (entityType: ReviewEntity, entityId: string, reviewId: string, action: 'remove' | 'keep') => void;
   onEditProfile: (profileId: string, profileType: 'organizer' | 'vendor') => void;
   onOpenOrganizerMarkets: (organizerId: string) => void;
-  onUpdateMemberStatus: (memberId: string, type: 'organizer' | 'vendor', status: MemberStatus) => void;
+  onUpdateMemberStatus: (memberId: string, type: 'organizer' | 'vendor', status: MemberStatus, marketsHidden?: boolean) => void;
   onHardDeleteMember: (memberId: string, type: 'organizer' | 'vendor') => void;
   onToggleFoundingMember: (userId: string, isCurrentlyFounding: boolean) => void;
   onToggleFeatured: (type: 'organizer' | 'vendor', id: string, currentValue: boolean) => void;
@@ -74,6 +75,12 @@ const AdminPanel: React.FC<AdminPanelProps> = ({
 
   // Dropdown
   const [openDropdownId, setOpenDropdownId] = useState<string | null>(null);
+  // Suspending an organizer: HQ chooses whether their markets go too (Kera, Dec 5)
+  const [suspendTarget, setSuspendTarget] = useState<{ id: string; type: 'organizer' | 'vendor'; name: string } | null>(null);
+  const [hideMarkets, setHideMarkets] = useState(false);
+  const suspendMarkets = suspendTarget?.type === 'organizer'
+    ? markets.filter(m => m.organizerId === suspendTarget.id && m.status !== 'archived')
+    : [];
 
   // Message modal
   const [messageTarget, setMessageTarget] = useState<{ email: string; name: string } | null>(null);
@@ -528,10 +535,9 @@ const AdminPanel: React.FC<AdminPanelProps> = ({
                             <button
                               className={ddItem}
                               onClick={() => {
-                                if (window.confirm(`Suspend ${member.data.name}? They will lose access until reactivated.`)) {
-                                  onUpdateMemberStatus(member.data.id, member.type, 'suspended');
-                                  setOpenDropdownId(null);
-                                }
+                                setHideMarkets(false);
+                                setSuspendTarget({ id: member.data.id, type: member.type, name: member.data.name || 'this member' });
+                                setOpenDropdownId(null);
                               }}
                             >
                               ⏸️ Suspend Account
@@ -540,7 +546,7 @@ const AdminPanel: React.FC<AdminPanelProps> = ({
                           {member.data.status === 'suspended' && (
                             <button
                               className={ddItem}
-                              onClick={() => { onUpdateMemberStatus(member.data.id, member.type, 'active'); setOpenDropdownId(null); }}
+                              onClick={() => { onUpdateMemberStatus(member.data.id, member.type, 'active', member.type === 'organizer' ? false : undefined); setOpenDropdownId(null); }}
                             >
                               ▶️ Reactivate Account
                             </button>
@@ -670,6 +676,53 @@ const AdminPanel: React.FC<AdminPanelProps> = ({
           </div>
         </div>
       )}
+      <Modal
+        isOpen={!!suspendTarget}
+        onClose={() => setSuspendTarget(null)}
+        onClickOutside={() => setSuspendTarget(null)}
+        title={`Suspend ${suspendTarget?.name ?? ''}?`}
+        maxWidth="lg"
+      >
+        <div className="space-y-4">
+          <p className="text-base text-brand-text">
+            Their {suspendTarget?.type === 'organizer' ? 'organizer page' : 'vendor page'} comes off the site and they can't make changes until you reactivate them.
+          </p>
+          {suspendMarkets.length > 0 && (
+            <fieldset className="space-y-2">
+              <legend className="text-base font-semibold text-brand-text">
+                What about their {suspendMarkets.length === 1 ? 'market' : `${suspendMarkets.length} markets`}?
+              </legend>
+              <ul className="text-sm text-gray-700 list-disc pl-5">
+                {suspendMarkets.map(m => <li key={m.id}>{m.name}</li>)}
+              </ul>
+              <label className="flex items-start gap-3 cursor-pointer">
+                <input type="radio" name="suspend-markets" checked={!hideMarkets} onChange={() => setHideMarkets(false)} className="mt-1 h-4 w-4" />
+                <span className="text-base text-brand-text">Keep them on the site (a real market; vendors and shoppers still need it)</span>
+              </label>
+              <label className="flex items-start gap-3 cursor-pointer">
+                <input type="radio" name="suspend-markets" checked={hideMarkets} onChange={() => setHideMarkets(true)} className="mt-1 h-4 w-4" />
+                <span className="text-base text-brand-text">Hide them too (fake or not really happening). Vendors' links are kept, and reactivating brings them back.</span>
+              </label>
+            </fieldset>
+          )}
+          <div className="flex justify-end gap-3 pt-1">
+            <button type="button" onClick={() => setSuspendTarget(null)} className="px-4 py-2 text-sm font-medium text-gray-600 hover:text-gray-800">
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                if (!suspendTarget) return;
+                onUpdateMemberStatus(suspendTarget.id, suspendTarget.type, 'suspended', suspendTarget.type === 'organizer' ? hideMarkets && suspendMarkets.length > 0 : undefined);
+                setSuspendTarget(null);
+              }}
+              className="min-h-[2.75rem] px-5 rounded-md bg-brand-gold text-white text-sm font-semibold"
+            >
+              Suspend
+            </button>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 };

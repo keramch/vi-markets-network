@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { db } from "../firebase";
-import { isListingClosed } from "../utils/listingAccess";
+import { isListingClosed, marketsHiddenWithOrganizer } from "../utils/listingAccess";
 
 // GET /share-preview?path=/markets/<slug>, /organizers/<slug> or /vendors/<slug>
 // What a link preview card needs (title, description, image) for one public
@@ -95,6 +95,9 @@ async function publishedMarket(field: "slug" | "legacyPaths", value: string) {
   const snap = await query.limit(1).get();
   const doc = snap.docs[0];
   if (!doc || doc.data().status !== "published") return null;
+  // Hidden by HQ along with its suspended organizer
+  const organizerId = doc.data().organizerId;
+  if (organizerId && marketsHiddenWithOrganizer((await db.collection("organizers").doc(organizerId).get()).data())) return null;
   return { id: doc.id, ...doc.data() } as FirebaseFirestore.DocumentData & { id: string };
 }
 

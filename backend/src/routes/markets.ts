@@ -2,7 +2,7 @@ import { Router } from "express";
 import admin from "firebase-admin";
 import { db } from "../firebase";
 import { requireAuth, isAdminUser } from "../middleware/auth";
-import { ownsListing } from "../utils/listingAccess";
+import { ownsListing, marketsHiddenWithOrganizer, getOrganizerIdsWithHiddenMarkets } from "../utils/listingAccess";
 import { sanitizeMarketInput } from "../utils/marketInput";
 import { getApprovedReviewsByEntity } from "../utils/reviews";
 import { slugify, firstFreeSlug } from "../utils/slug";
@@ -66,13 +66,17 @@ router.get("/", async (req, res) => {
     if (organizerId) query = query.where("organizerId", "==", organizerId);
     if (effectiveStatus) query = query.where("status", "==", effectiveStatus);
 
-    const [snapshot, reviewsByEntity, verifiedOrganizerIds] = await Promise.all([
+    const [snapshot, reviewsByEntity, verifiedOrganizerIds, hiddenOrganizerIds] = await Promise.all([
       query.get(),
       getApprovedReviewsByEntity(),
       getVerifiedOrganizerIds(),
+      callerIsAdmin ? Promise.resolve(new Set<string>()) : getOrganizerIdsWithHiddenMarkets(),
     ]);
-    // verified: checked by hand, itself or through its organizer (T151)
-    const markets = snapshot.docs.map(doc => shapeMarket({
+    // verified: checked by hand, itself or through its organizer (T151).
+    // Markets HQ hid along with their suspended organizer show only to admins.
+    const markets = snapshot.docs
+      .filter(doc => !hiddenOrganizerIds.has(doc.data().organizerId))
+      .map(doc => shapeMarket({
       id: doc.id,
       ...doc.data(),
       reviews: reviewsByEntity.get(doc.id) ?? [],
@@ -98,6 +102,10 @@ router.get("/:id", async (req, res) => {
       req.user ? isAdminUser(req.user.uid) : Promise.resolve(false),
       getOrganizerData(data.organizerId),
     ]);
+    // Hidden by HQ along with its suspended organizer
+    if (!callerIsAdmin && marketsHiddenWithOrganizer(organizer)) {
+      return res.status(404).json({ error: "Market not found" });
+    }
     return res.json(shapeVerification({ id: doc.id, ...data }, isMarketVerified(data, organizer), callerIsAdmin));
   } catch (err) {
     console.error("Error fetching market:", err);

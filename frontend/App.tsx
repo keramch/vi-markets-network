@@ -1035,7 +1035,7 @@ const App: React.FC = () => {
     }
   };
   
-  const handleUpdateMemberStatus = async (memberId: string, type: 'organizer' | 'vendor', status: MemberStatus) => {
+  const handleUpdateMemberStatus = async (memberId: string, type: 'organizer' | 'vendor', status: MemberStatus, marketsHidden?: boolean) => {
     // Capture original status for rollback, then apply optimistic update immediately
     const originalStatus = type === 'organizer'
       ? organizers.find(m => m.id === memberId)?.status
@@ -1049,13 +1049,13 @@ const App: React.FC = () => {
 
     try {
       if (type === 'organizer') {
-        const updatedMarket = await api.updateOrganizer(memberId, { status });
+        const updatedMarket = await api.updateOrganizer(memberId, marketsHidden === undefined ? { status } : { status, marketsHidden });
         setOrganizers(prev => prev.map(m => m.id === updatedMarket.id ? updatedMarket : m));
       } else {
         const updatedVendor = await api.updateVendor(memberId, { status });
         setVendors(prev => prev.map(v => v.id === updatedVendor.id ? updatedVendor : v));
       }
-      showNotification(`Member status updated to ${status}.`);
+      showNotification(marketsHidden ? `Suspended, and their markets are hidden.` : `Member status updated to ${status}.`);
     } catch (error) {
       // Revert to original status on failure
       if (originalStatus !== undefined) {

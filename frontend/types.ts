@@ -381,6 +381,9 @@ export interface Organizer {
   // Not public yet (T140): made at signup so the member can manage their
   // markets; shown once they name it. Others get just { id, pageHidden, status }.
   pageHidden?: boolean;
+  // HQ hid this organizer's markets when suspending it (Kera, Dec 5). Counts
+  // only while suspended; set by HQ only.
+  marketsHidden?: boolean;
 }
 
 // ── Views ─────────────────────────────────────────────────────────────────────

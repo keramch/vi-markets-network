@@ -25,6 +25,20 @@ export function organizerPageProblem(name: unknown, about: unknown): string | nu
   return missing.length ? `Your organizer page needs ${missing.join(" and ")}.` : null;
 }
 
+// When HQ suspends an organizer it chooses whether their markets go too
+// (Kera, Dec 5): a fake organizer's markets are probably fake, but a real
+// market shouldn't vanish on its vendors and shoppers. marketsHidden is set
+// only by HQ, and counts only while the organizer is closed, so reactivating
+// brings the markets back. Vendors' links to the markets are never touched.
+export function marketsHiddenWithOrganizer(organizer: FirebaseFirestore.DocumentData | null | undefined): boolean {
+  return !!organizer && organizer.marketsHidden === true && isListingClosed(organizer);
+}
+
+export async function getOrganizerIdsWithHiddenMarkets(): Promise<Set<string>> {
+  const snap = await db.collection("organizers").where("marketsHidden", "==", true).get();
+  return new Set(snap.docs.filter(d => isListingClosed(d.data())).map(d => d.id));
+}
+
 export const CLOSED_LISTING_MESSAGE =
   "This account is suspended, so changes can't be saved. Please contact VI Markets.";
 

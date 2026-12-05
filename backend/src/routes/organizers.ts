@@ -100,6 +100,9 @@ router.patch("/:id", requireAuth, async (req, res) => {
         return res.status(400).json({ error: problem });
       }
     }
+    if ("marketsHidden" in updates && typeof updates.marketsHidden !== "boolean") {
+      return res.status(400).json({ error: "marketsHidden must be true or false" });
+    }
     if (callerIsAdmin && "pageHidden" in updates) {
       if (typeof updates.pageHidden !== "boolean") {
         return res.status(400).json({ error: "pageHidden must be true or false" });
