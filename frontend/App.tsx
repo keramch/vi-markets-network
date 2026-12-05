@@ -553,6 +553,16 @@ const App: React.FC = () => {
       .catch((error) => console.error("Failed to fetch admin lists:", error));
   }, [currentUser?.isAdmin]);
 
+  // An owner whose organizer page is hidden (T140) only gets its details when
+  // signed in; the list loaded before they logged in has just its id. Reload
+  // it on login so their editor and My Markets aren't blank.
+  useEffect(() => {
+    if (!currentUser?.ownedOrganizerId || currentUser.isAdmin) return;
+    api.getOrganizers()
+      .then(setOrganizers)
+      .catch((error) => console.error("Failed to reload organizers:", error));
+  }, [currentUser?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // Full member list is admin-only (backend enforces this too)
   useEffect(() => {
     if (!currentUser?.isAdmin) {

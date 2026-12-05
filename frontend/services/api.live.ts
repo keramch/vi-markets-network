@@ -33,7 +33,11 @@ export class ApiError extends Error {
 
 // Returns an Authorization header for the signed-in user, or {} if signed out.
 // The backend uses this to check who is making each request.
+// Waits for Firebase to restore a returning member's sign-in first: on page
+// load currentUser is briefly null, and a call sent then went out signed out
+// (an owner's hidden organizer page came back empty, so their editor was blank).
 export async function authHeader(): Promise<Record<string, string>> {
+  await firebaseAuth.authStateReady();
   const user = firebaseAuth.currentUser;
   if (!user) return {};
   try {
