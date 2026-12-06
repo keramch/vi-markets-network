@@ -174,6 +174,8 @@ const ProfileManager: React.FC<ProfileManagerProps> = ({
   // Organizer page rule (Kera, Dec 5): what a page still needs before it shows
   const pageNeeds = isOrganizer(formData) ? organizerPageMissing(formData.name, formData.description) : null;
   const pageIsHidden = isOrganizer(profileData) && !!profileData.pageHidden;
+  // Suspended by HQ (T167): the server refuses their saves, so say so up front
+  const isClosed = !isAdmin && (profileData.status === 'suspended' || profileData.status === 'archived');
 
   const saveWithUploads = async (extra: Partial<Organizer> = {}) => {
     // A public organizer page must keep its name and About Us (HQ is exempt).
@@ -461,7 +463,7 @@ const ProfileManager: React.FC<ProfileManagerProps> = ({
             <button
               type="button"
               onClick={() => saveWithUploads()}
-              disabled={uploadProgress !== null || isSaving}
+              disabled={isClosed || uploadProgress !== null || isSaving}
               className="bg-brand-blue text-white text-sm font-semibold py-3 px-5 rounded-md hover:bg-opacity-90 transition-colors disabled:opacity-60 min-h-[3rem]"
             >
               {saveSuccess ? '✓ Saved' : (uploadProgress !== null || isSaving) ? 'Saving…' : 'Save Changes'}
@@ -507,7 +509,16 @@ const ProfileManager: React.FC<ProfileManagerProps> = ({
 
         {/* Made at signup with their first market, not public yet (T140). It goes
             public by itself once it has a name and an About Us (Kera, Dec 5). */}
-        {isOrganizer(profileData) && pageIsHidden && pageNeeds && (
+        {isClosed && (
+          <div role="alert" className="bg-red-50 border border-red-200 rounded-xl p-5 mb-6 text-brand-text">
+            <h3 className="font-serif text-xl text-brand-blue">Your account is suspended</h3>
+            <p className="mt-1 text-base">
+              Your {isOrganizer(profileData) ? 'organizer' : 'vendor'} page is off the site and changes can't be saved. Please contact VI Markets.
+            </p>
+          </div>
+        )}
+
+        {isOrganizer(profileData) && pageIsHidden && !isClosed && pageNeeds && (
           <div className="bg-brand-cream border border-brand-light-blue/30 rounded-xl p-5 mb-6">
             <h3 className="font-serif text-xl text-brand-blue">Your organizer page isn't on the site yet</h3>
             <p className="mt-1 text-base text-brand-text">
@@ -1313,7 +1324,7 @@ const ProfileManager: React.FC<ProfileManagerProps> = ({
             <button type="button" onClick={onBack} className="bg-gray-200 text-gray-700 py-3 px-4 rounded-md mr-4 hover:bg-gray-300 min-h-[3rem]">Cancel</button>
             <button
               type="submit"
-              disabled={uploadProgress !== null || isSaving}
+              disabled={isClosed || uploadProgress !== null || isSaving}
               className="bg-brand-blue text-white font-semibold py-3 px-6 rounded-md hover:bg-opacity-90 disabled:opacity-60 flex items-center gap-2 min-h-[3rem]"
             >
               {(uploadProgress !== null || isSaving) && (

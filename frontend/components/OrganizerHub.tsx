@@ -134,6 +134,9 @@ const OrganizerHub: React.FC<OrganizerHubProps> = ({
 
   // Their organizer page isn't public yet (T140): set it up from the profile editor
   const pageHidden = !!organizer.pageHidden;
+  // Suspended by HQ (T167): the server refuses their changes, so say so and
+  // take away the buttons instead of letting them find out on save
+  const isClosed = !adminView && (organizer.status === 'suspended' || organizer.status === 'archived');
 
   // ── edit handlers ────────────────────────────────────────────────────────────
 
@@ -258,12 +261,27 @@ const OrganizerHub: React.FC<OrganizerHubProps> = ({
         ) : (
         <div className="flex items-center gap-2 flex-shrink-0 mt-1">
           <TierPill />
-          <span className="text-sm font-medium px-2.5 py-1 rounded-full bg-green-100 text-green-700">
-            Active
-          </span>
+          {isClosed ? (
+            <span className="text-sm font-medium px-2.5 py-1 rounded-full bg-red-100 text-red-800">
+              Suspended
+            </span>
+          ) : (
+            <span className="text-sm font-medium px-2.5 py-1 rounded-full bg-green-100 text-green-700">
+              Active
+            </span>
+          )}
         </div>
         )}
       </div>
+
+      {isClosed && (
+        <div role="alert" className="mb-6 px-5 py-4 rounded-xl bg-red-50 border border-red-200 text-brand-text">
+          <h2 className="font-serif text-xl text-brand-blue">Your account is suspended</h2>
+          <p className="mt-1 text-base">
+            Your organizer page is off the site and changes can't be saved. Please contact VI Markets.
+          </p>
+        </div>
+      )}
 
       {movedNote && (
         <p role="status" className="mb-4 px-4 py-3 rounded-lg bg-brand-cream text-brand-text text-sm">{movedNote}</p>
@@ -280,7 +298,7 @@ const OrganizerHub: React.FC<OrganizerHubProps> = ({
               Live
             </span>
           </div>
-          <button
+          {!isClosed && <button
             onClick={() => {
               setSelectedEvent(null);
               setEditModalOpen(true);
@@ -288,7 +306,7 @@ const OrganizerHub: React.FC<OrganizerHubProps> = ({
             className="bg-brand-blue text-white text-sm font-medium px-4 py-3 rounded-lg hover:bg-brand-blue/90 transition-colors min-h-[3rem]"
           >
             + Add a market
-          </button>
+          </button>}
         </div>
 
         {/* Coming soon note */}
@@ -381,6 +399,7 @@ const OrganizerHub: React.FC<OrganizerHubProps> = ({
                           {copiedId === event.id ? 'Copied!' : 'Copy link'}
                         </button>
                       )}
+                      {!isClosed && <>
                       <button
                         onClick={() => openEdit(event)}
                         className="text-brand-light-blue border border-brand-light-blue/40 rounded text-sm px-3 py-2 hover:bg-teal-50 transition-colors"
@@ -393,6 +412,7 @@ const OrganizerHub: React.FC<OrganizerHubProps> = ({
                       >
                         Delete
                       </button>
+                      </>}
                     </div>
                   </div>
                 )
@@ -402,7 +422,7 @@ const OrganizerHub: React.FC<OrganizerHubProps> = ({
         </div>
       </div>
 
-      {!adminView && pageHidden && !loading && (
+      {!adminView && pageHidden && !isClosed && !loading && (
         <div className="bg-brand-cream border border-brand-light-blue/30 rounded-xl p-5 sm:p-6 mb-6 flex flex-col sm:flex-row sm:items-center gap-4">
           <div className="flex-1">
             <h2 className="font-serif text-xl text-brand-blue">Running more than one market?</h2>
