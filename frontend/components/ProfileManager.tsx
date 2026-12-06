@@ -510,10 +510,12 @@ const ProfileManager: React.FC<ProfileManagerProps> = ({
         {/* Made at signup with their first market, not public yet (T140). It goes
             public by itself once it has a name and an About Us (Kera, Dec 5). */}
         {isClosed && (
-          <div role="alert" className="bg-red-50 border border-red-200 rounded-xl p-5 mb-6 text-brand-text">
-            <h3 className="font-serif text-xl text-brand-blue">Your account is suspended</h3>
+          <div role="alert" className="bg-amber-50 border border-amber-200 rounded-xl p-5 mb-6 text-brand-text">
+            <h3 className="font-serif text-xl text-brand-blue">Your account is on hold</h3>
             <p className="mt-1 text-base">
-              Your {isOrganizer(profileData) ? 'organizer' : 'vendor'} page is off the site and changes can't be saved. Please contact VI Markets.
+              Your {isOrganizer(profileData) ? 'organizer' : 'vendor'} page is off the site for now, and changes can't be saved while your account is on hold.
+              If you think this is a mistake, or you'd like to sort it out, email us at 
+              <a href="mailto:hello@vimarkets.ca" className="font-semibold text-brand-light-blue underline">hello@vimarkets.ca</a>. We're happy to help.
             </p>
           </div>
         )}

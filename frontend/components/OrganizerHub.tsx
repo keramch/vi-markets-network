@@ -275,11 +275,13 @@ const OrganizerHub: React.FC<OrganizerHubProps> = ({
       </div>
 
       {isClosed && (
-        <div role="alert" className="mb-6 px-5 py-4 rounded-xl bg-red-50 border border-red-200 text-brand-text">
-          <h2 className="font-serif text-xl text-brand-blue">Your account is suspended</h2>
-          <p className="mt-1 text-base">
-            Your organizer page is off the site and changes can't be saved. Please contact VI Markets.
-          </p>
+        <div role="alert" className="mb-6 px-5 py-4 rounded-xl bg-amber-50 border border-amber-200 text-brand-text">
+            <h2 className="font-serif text-xl text-brand-blue">Your account is on hold</h2>
+            <p className="mt-1 text-base">
+              Your organizer page is off the site for now, and changes can't be saved while your account is on hold.
+              If you think this is a mistake, or you'd like to sort it out, email us at 
+              <a href="mailto:hello@vimarkets.ca" className="font-semibold text-brand-light-blue underline">hello@vimarkets.ca</a>. We're happy to help.
+            </p>
         </div>
       )}
 
@@ -324,7 +326,7 @@ const OrganizerHub: React.FC<OrganizerHubProps> = ({
             </div>
           ) : events.length === 0 ? (
             <p className="text-sm text-gray-500 py-4 text-center">
-              No markets yet. Add your first market to get started.
+              {isClosed ? 'No markets yet.' : 'No markets yet. Add your first market to get started.'}
             </p>
           ) : (
             <div>
