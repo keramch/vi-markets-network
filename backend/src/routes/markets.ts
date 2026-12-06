@@ -70,7 +70,7 @@ router.get("/", async (req, res) => {
       query.get(),
       getApprovedReviewsByEntity(),
       getVerifiedOrganizerIds(),
-      callerIsAdmin ? Promise.resolve(new Set<string>()) : getOrganizerIdsWithHiddenMarkets(),
+      callerIsAdmin ? Promise.resolve(new Set<string>()) : getOrganizerIdsWithHiddenMarkets(req.user?.uid),
     ]);
     // verified: checked by hand, itself or through its organizer (T151).
     // Markets HQ hid along with their suspended organizer show only to admins.
@@ -102,8 +102,8 @@ router.get("/:id", async (req, res) => {
       req.user ? isAdminUser(req.user.uid) : Promise.resolve(false),
       getOrganizerData(data.organizerId),
     ]);
-    // Hidden by HQ along with its suspended organizer
-    if (!callerIsAdmin && marketsHiddenWithOrganizer(organizer)) {
+    // Hidden by HQ along with its suspended organizer (its owner still sees it)
+    if (!callerIsAdmin && marketsHiddenWithOrganizer(organizer) && !(req.user && organizer?.ownerId === req.user.uid)) {
       return res.status(404).json({ error: "Market not found" });
     }
     return res.json(shapeVerification({ id: doc.id, ...data }, isMarketVerified(data, organizer), callerIsAdmin));

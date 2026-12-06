@@ -34,9 +34,13 @@ export function marketsHiddenWithOrganizer(organizer: FirebaseFirestore.Document
   return !!organizer && organizer.marketsHidden === true && isListingClosed(organizer);
 }
 
-export async function getOrganizerIdsWithHiddenMarkets(): Promise<Set<string>> {
+// The organizer's own owner still sees them (on My Markets, with the
+// suspended notice), so leave out organizers `callerUid` owns.
+export async function getOrganizerIdsWithHiddenMarkets(callerUid?: string): Promise<Set<string>> {
   const snap = await db.collection("organizers").where("marketsHidden", "==", true).get();
-  return new Set(snap.docs.filter(d => isListingClosed(d.data())).map(d => d.id));
+  return new Set(snap.docs
+    .filter(d => isListingClosed(d.data()) && !(callerUid && d.data().ownerId === callerUid))
+    .map(d => d.id));
 }
 
 export const CLOSED_LISTING_MESSAGE =
