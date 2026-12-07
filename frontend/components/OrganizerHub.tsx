@@ -274,6 +274,12 @@ const OrganizerHub: React.FC<OrganizerHubProps> = ({
         )}
       </div>
 
+      {adminView && organizer.status === 'suspended' && (
+        <div role="status" className="mb-6 px-5 py-4 rounded-xl bg-amber-50 border border-amber-200 text-base text-brand-text">
+          This account is suspended. The owner sees an "on hold" notice and can't save changes. You can still edit it here; reactivate it from Memberships.
+        </div>
+      )}
+
       {isClosed && (
         <div role="alert" className="mb-6 px-5 py-4 rounded-xl bg-amber-50 border border-amber-200 text-brand-text">
             <h2 className="font-serif text-xl text-brand-blue">Your account is on hold</h2>

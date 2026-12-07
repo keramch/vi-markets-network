@@ -176,6 +176,8 @@ const ProfileManager: React.FC<ProfileManagerProps> = ({
   const pageIsHidden = isOrganizer(profileData) && !!profileData.pageHidden;
   // Suspended by HQ (T167): the server refuses their saves, so say so up front
   const isClosed = !isAdmin && (profileData.status === 'suspended' || profileData.status === 'archived');
+  // HQ editing a suspended member's page: say so (Kera, Dec 6)
+  const hqSuspendedNote = isAdmin && profileData.status === 'suspended';
 
   const saveWithUploads = async (extra: Partial<Organizer> = {}) => {
     // A public organizer page must keep its name and About Us (HQ is exempt).
@@ -509,6 +511,12 @@ const ProfileManager: React.FC<ProfileManagerProps> = ({
 
         {/* Made at signup with their first market, not public yet (T140). It goes
             public by itself once it has a name and an About Us (Kera, Dec 5). */}
+        {hqSuspendedNote && (
+          <div role="status" className="bg-amber-50 border border-amber-200 rounded-xl p-5 mb-6 text-base text-brand-text">
+            This account is suspended. The owner sees an "on hold" notice and can't save changes. You can still edit it here; reactivate it from Memberships.
+          </div>
+        )}
+
         {isClosed && (
           <div role="alert" className="bg-amber-50 border border-amber-200 rounded-xl p-5 mb-6 text-brand-text">
             <h3 className="font-serif text-xl text-brand-blue">Your account is on hold</h3>
