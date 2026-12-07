@@ -39,7 +39,7 @@ const AddYourMarketButton: React.FC<AddYourMarketButtonProps> = ({ currentUser, 
   if (isOrganizer && onClick) {
     return <button type="button" onClick={onClick} className={look}>{label}</button>;
   }
-  const to = isOrganizer ? '/dashboard/my-markets' : isVendor ? '/dashboard/profile' : '/signup?as=organizer';
+  const to = isOrganizer ? '/dashboard/my-markets' : isVendor ? '/dashboard/profile' : '/signup?as=organizer&next=market';
   return <Link to={to} className={look}>{label}</Link>;
 };
 

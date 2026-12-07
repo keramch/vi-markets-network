@@ -1548,6 +1548,14 @@ const App: React.FC = () => {
             } />
             <Route path="/dashboard/profile" element={(() => {
               const profileData = ownedOrganizer || ownedVendor;
+              // Just after signup their organizer record may still be loading (T166)
+              if (currentUser?.ownedOrganizerId && !ownedOrganizer && (isDataLoading || !profileData)) {
+                return (
+                  <div className="min-h-screen flex items-center justify-center bg-brand-cream">
+                    <div className="text-brand-blue text-sm">Loading...</div>
+                  </div>
+                );
+              }
               if (!currentUser || !profileData) return <Navigate to="/" replace />;
               const organizerApplications = isOrganizer(profileData) ? applications.filter(app => app.organizerId === profileData.id) : [];
               return (

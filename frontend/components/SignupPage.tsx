@@ -88,6 +88,10 @@ const SignupPage: React.FC<SignupPageProps> = ({
   const [accountType, setAccountType] = useState<AccountType | null>(() =>
     new URLSearchParams(window.location.search).get('as') === 'organizer' ? 'organizer' : null
   );
+  // Where a new organizer goes next depends on how they came (T166, Kera, Dec 6):
+  // from "Add your market!" (?next=market) straight to the market form; from
+  // Join Free to their organizer page in the profile editor, then markets.
+  const [startWithMarket] = useState(() => new URLSearchParams(window.location.search).get('next') === 'market');
 
   // Step 3 (account details)
   const [firstName, setFirstName] = useState('');
@@ -233,9 +237,8 @@ const SignupPage: React.FC<SignupPageProps> = ({
     if (isSubmittingRef.current) return;
     if (!validate()) return;
     if (wizardStep === 3 && accountType === 'organizer') {
-      // Organizers start with their first market (T140): the account is made
-      // here, with a hidden organizer record behind it, and the success screen
-      // opens the market form. Their organizer page is named later.
+      // The account is made here, with a hidden organizer record behind it
+      // (T140). Then either their first market or their organizer page (T166).
       setIsSubmitting(true);
       isSubmittingRef.current = true;
       setSubmitError('');
@@ -262,9 +265,8 @@ const SignupPage: React.FC<SignupPageProps> = ({
           }
         }
         onSignupSuccess(user);
-        // Straight to their market (Kera, Nov 27): no welcome screen in between.
-        // The verification email still goes out.
-        navigate('/dashboard/my-markets?add=1');
+        // No welcome screen in between (Kera, Nov 27). The verification email still goes out.
+        navigate(startWithMarket ? '/dashboard/my-markets?add=1' : '/dashboard/profile');
       } catch (err) {
         handleSubmitError(err);
       } finally {
@@ -883,7 +885,7 @@ const SignupPage: React.FC<SignupPageProps> = ({
               <button
                 type="button"
                 onClick={() => accountType === 'community' ? navigate('/')
-                  : accountType === 'organizer' ? navigate('/dashboard/my-markets?add=1')
+                  : accountType === 'organizer' ? navigate(startWithMarket ? '/dashboard/my-markets?add=1' : '/dashboard/profile')
                   : navigate('/dashboard/profile')}
                 disabled={accountType === 'vendor' && isUploadingLogo}
                 className="bg-brand-blue text-white font-semibold px-10 py-3 rounded-full hover:bg-brand-blue/90 transition-colors text-lg disabled:opacity-60 disabled:cursor-not-allowed"
