@@ -88,15 +88,19 @@ router.patch("/:id", requireAuth, async (req, res) => {
     }
     // Organizer page rule (Kera, Dec 5): a hidden page goes public by itself
     // once it has a name and an About Us; a public page must keep both.
-    // Owners can't set pageHidden (sanitizeListingUpdate drops it); only HQ can.
-    if (!callerIsAdmin) {
+    // Owners can't set pageHidden (sanitizeListingUpdate drops it). The same
+    // goes for a save from HQ (Kera, Dec 6): the editor sends the whole page
+    // back, pageHidden included, so it would otherwise stay hidden for good.
+    // HQ takes a page down by suspending it instead. Only owners must keep a
+    // public page's name and About Us.
+    {
       const before = existing.data() ?? {};
       const name = "name" in updates ? updates.name : before.name;
       const about = "description" in updates ? updates.description : before.description;
       const problem = organizerPageProblem(name, about);
       if (before.pageHidden === true) {
         if (!problem) updates.pageHidden = false;
-      } else if (problem) {
+      } else if (problem && !callerIsAdmin) {
         return res.status(400).json({ error: problem });
       }
     }
