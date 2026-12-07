@@ -279,7 +279,7 @@ const OrganizerHub: React.FC<OrganizerHubProps> = ({
             <h2 className="font-serif text-xl text-brand-blue">Your account is on hold</h2>
             <p className="mt-1 text-base">
               Your organizer page is off the site for now, and changes can't be saved while your account is on hold.
-              If you think this is a mistake, or you'd like to sort it out, email us at 
+              If you think this is a mistake, or you'd like to sort it out, email us at{' '}
               <a href="mailto:hello@vimarkets.ca" className="font-semibold text-brand-light-blue underline">hello@vimarkets.ca</a>. We're happy to help.
             </p>
         </div>
