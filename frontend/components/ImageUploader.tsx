@@ -1,5 +1,5 @@
 
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useRef } from 'react';
 import heic2any from 'heic2any';
 import { XIcon } from './Icons';
 
@@ -93,8 +93,9 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({
     return null;
   };
 
-  const handleFileChange = useCallback(async (event: React.ChangeEvent<HTMLInputElement>) => {
-    const rawFiles = Array.from(event.target.files || []);
+  // Chosen with the button or dropped on the box (drag and drop, Kera Dec 8):
+  // both go through the same HEIC conversion, resizing and checks.
+  const processFiles = useCallback(async (rawFiles: File[]) => {
     if (rawFiles.length === 0) return;
 
     setProcessing(true);
@@ -145,9 +146,44 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({
     setFiles(currentFiles);
     setPreviews(currentFiles.map(f => URL.createObjectURL(f)));
     onFilesChanged(currentFiles);
-
-    event.target.value = '';
   }, [files, previews, maxFiles, allowedTypes, maxSizeKB, maxDimension, outputFormat, onFilesChanged]);
+
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const rawFiles = Array.from(event.target.files || []);
+    event.target.value = '';
+    processFiles(rawFiles);
+  };
+
+  // Only image-looking files are taken from a drop; anything else gets the
+  // usual "type not allowed" message from validateFile after processing.
+  const [dragging, setDragging] = useState(false);
+  const dragDepth = useRef(0);
+  const hasFiles = (e: React.DragEvent) => Array.from(e.dataTransfer.types).includes('Files');
+  const handleDragEnter = (e: React.DragEvent) => {
+    if (!hasFiles(e) || processing) return;
+    e.preventDefault();
+    dragDepth.current += 1;
+    setDragging(true);
+  };
+  const handleDragOver = (e: React.DragEvent) => {
+    if (!hasFiles(e) || processing) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'copy';
+  };
+  const handleDragLeave = (e: React.DragEvent) => {
+    if (!hasFiles(e)) return;
+    dragDepth.current = Math.max(0, dragDepth.current - 1);
+    if (dragDepth.current === 0) setDragging(false);
+  };
+  const handleDrop = (e: React.DragEvent) => {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    dragDepth.current = 0;
+    setDragging(false);
+    if (processing) return;
+    const dropped = Array.from(e.dataTransfer.files);
+    processFiles(maxFiles === 1 ? dropped.slice(0, 1) : dropped);
+  };
 
   const handleRemoveImage = (index: number) => {
     URL.revokeObjectURL(previews[index]);
@@ -171,7 +207,15 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({
     <div>
       <p className="text-sm font-medium text-gray-700 mb-2">{label}</p>
 
-      <div className="flex justify-center px-6 py-6 border-2 border-gray-300 border-dashed rounded-md">
+      <div
+        onDragEnter={handleDragEnter}
+        onDragOver={handleDragOver}
+        onDragLeave={handleDragLeave}
+        onDrop={handleDrop}
+        className={`flex justify-center px-6 py-6 border-2 border-dashed rounded-md transition-colors ${
+          dragging ? 'border-brand-light-blue bg-brand-cream' : 'border-gray-300'
+        }`}
+      >
         <div className="space-y-3 text-center">
           <svg
             className="mx-auto h-10 w-10 text-gray-400"
@@ -211,14 +255,14 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({
               />
             </label>
             {processing && (
-              <p className="mt-1 text-xs text-gray-500">Preparing image…</p>
+              <p className="mt-1 text-sm text-gray-500">Preparing image…</p>
             )}
             {!processing && (
-              <p className="mt-2 text-xs text-gray-400">or drag and drop</p>
+              <p className="mt-2 text-sm text-gray-500">{dragging ? 'Drop to add' : maxFiles > 1 ? 'or drag and drop photos here' : 'or drag and drop an image here'}</p>
             )}
           </div>
 
-          <p className="text-xs text-gray-500" id={`${id}-description`}>
+          <p className="text-sm text-gray-500" id={`${id}-description`}>
             {formatsList} · up to {maxSizeKB / 1024}MB
             {aspectRatio && ` · ${aspectRatio} ratio recommended`}
           </p>
