@@ -4,6 +4,7 @@ import { MarketTags, MarketCategories } from '../types';
 import * as api from '../services/api.live';
 import ImageUploader from './ImageUploader';
 import { uploadImage, ALLOWED_IMAGE_TYPES, MAX_IMAGE_SIZE_BYTES } from '../services/storageUpload';
+import TimeSelect from './TimeSelect';
 
 interface MarketEventFormProps {
   currentUser: User;
@@ -417,12 +418,12 @@ const MarketEventForm: React.FC<MarketEventFormProps> = ({
 
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className={labelCls}>Start time{isAdmin ? '' : ' *'}</label>
-            <input type="time" className={inputCls} value={startTime} onChange={e => setStartTime(e.target.value)} />
+            <label htmlFor="market-start-time" className={labelCls}>Start time{isAdmin ? '' : ' *'}</label>
+            <TimeSelect id="market-start-time" className={inputCls} value={startTime} onChange={setStartTime} />
           </div>
           <div>
-            <label className={labelCls}>End time{isAdmin ? '' : ' *'}</label>
-            <input type="time" className={inputCls} value={endTime} onChange={e => setEndTime(e.target.value)} />
+            <label htmlFor="market-end-time" className={labelCls}>End time{isAdmin ? '' : ' *'}</label>
+            <TimeSelect id="market-end-time" className={inputCls} value={endTime} onChange={setEndTime} />
           </div>
         </div>
       </fieldset>
