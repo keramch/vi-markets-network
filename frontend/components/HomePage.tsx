@@ -680,7 +680,7 @@ const HomePage: React.FC<HomePageProps> = ({
                     key={tag}
                     type="button"
                     onClick={() => handleTagSelection(tag)}
-                    className={`px-2.5 py-1 text-xs rounded-full transition-colors ${
+                    className={`px-2 py-0.5 text-sm rounded transition-colors ${
                       isActive
                         ? "bg-brand-blue text-white font-semibold"
                         : "bg-gray-100 text-gray-700 hover:bg-gray-200"

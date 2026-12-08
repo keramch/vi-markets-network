@@ -454,7 +454,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({ currentUser, markets: event
         <div className="flex flex-wrap gap-2 mb-4">
           <button
             onClick={() => setActiveTag(null)}
-            className={`px-3 py-1 rounded-full text-sm font-medium transition-colors ${
+            className={`px-2 py-0.5 rounded text-sm font-medium transition-colors ${
               !activeTag
                 ? 'bg-brand-blue text-white'
                 : 'bg-white text-gray-600 hover:bg-gray-100 shadow-sm'
@@ -466,7 +466,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({ currentUser, markets: event
             <button
               key={tag}
               onClick={() => setActiveTag(activeTag === tag ? null : tag)}
-              className={`px-3 py-1 rounded-full text-sm font-medium transition-colors ${
+              className={`px-2 py-0.5 rounded text-sm font-medium transition-colors ${
                 activeTag === tag
                   ? TAG_COLORS[tag] ?? 'bg-gray-200 text-gray-800'
                   : 'bg-white text-gray-600 hover:bg-gray-100 shadow-sm'

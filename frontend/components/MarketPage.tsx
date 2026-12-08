@@ -128,10 +128,10 @@ const MarketPage: React.FC<MarketPageProps> = ({
             <div className="flex-[1_1_28rem] min-w-0">
               <div className="flex flex-wrap gap-2 mb-3">
                 {repeats && (
-                  <span className="bg-brand-cream text-brand-light-blue text-sm font-semibold px-3 py-1 rounded-full">{repeats}</span>
+                  <span className="bg-brand-cream text-brand-light-blue text-sm font-semibold px-2 py-0.5 rounded">{repeats}</span>
                 )}
                 {[...marketType, ...(market.marketTags ?? []).map(t => TAG_LABELS[t] ?? t)].map(label => (
-                  <span key={label} className="bg-brand-violet/10 text-brand-violet text-sm font-semibold px-3 py-1 rounded-full">{label}</span>
+                  <span key={label} className="bg-brand-violet/10 text-brand-violet text-sm font-semibold px-2 py-0.5 rounded">{label}</span>
                 ))}
               </div>
               <div className="flex items-start gap-4">

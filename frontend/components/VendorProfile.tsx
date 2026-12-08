@@ -356,7 +356,7 @@ const VendorProfile: React.FC<VendorProfileProps> = ({
                     <h2 className="text-xl text-brand-blue font-serif mb-3">Good to know</h2>
                     <div className="flex flex-wrap gap-2">
                       {vendor.tags!.map(tag => (
-                        <span key={tag} className="bg-white border border-gray-200 text-brand-text text-sm px-3 py-1 rounded-full">{tag}</span>
+                        <span key={tag} className="bg-white border border-gray-200 text-brand-text text-sm px-2 py-0.5 rounded">{tag}</span>
                       ))}
                     </div>
                   </div>

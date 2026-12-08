@@ -228,7 +228,7 @@ const OrganizerProfile: React.FC<OrganizerProfileProps> = ({
                 {((organizer.marketTypes?.length ?? 0) > 0 || place) && (
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 mt-2 justify-start">
                     {organizer.marketTypes?.map(t => (
-                      <span key={t} className="text-sm bg-white border border-gray-200 text-brand-blue px-2.5 py-0.5 rounded-full">
+                      <span key={t} className="text-sm bg-white border border-gray-200 text-brand-blue px-2 py-0.5 rounded">
                         {t}
                       </span>
                     ))}
@@ -413,7 +413,7 @@ const OrganizerProfile: React.FC<OrganizerProfileProps> = ({
                           <p className={label}>Payments</p>
                           <div className="flex flex-wrap gap-2">
                             {organizer.paymentOptions.map(opt => (
-                              <span key={opt} className="bg-white border border-gray-200 text-sm text-brand-text px-3 py-1 rounded-full">{opt}</span>
+                              <span key={opt} className="bg-white border border-gray-200 text-sm text-brand-text px-2 py-0.5 rounded">{opt}</span>
                             ))}
                           </div>
                         </div>
@@ -427,7 +427,7 @@ const OrganizerProfile: React.FC<OrganizerProfileProps> = ({
                       {organizer.tags && organizer.tags.length > 0 && (
                         <div className="flex flex-wrap gap-2">
                           {organizer.tags.map(tag => (
-                            <span key={tag} className="bg-white border border-gray-200 text-sm text-brand-text px-3 py-1 rounded-full">{tag}</span>
+                            <span key={tag} className="bg-white border border-gray-200 text-sm text-brand-text px-2 py-0.5 rounded">{tag}</span>
                           ))}
                         </div>
                       )}
