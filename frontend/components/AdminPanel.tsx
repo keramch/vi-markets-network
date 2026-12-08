@@ -29,7 +29,6 @@ interface AdminPanelProps {
   onToggleFoundingMember: (userId: string, isCurrentlyFounding: boolean) => void;
   onToggleFeatured: (type: 'organizer' | 'vendor', id: string, currentValue: boolean) => void;
   onSendMessage: (to: string, subject: string, body: string) => Promise<void>;
-  onCreateMarket: (data: { name: string; city: string; address: string; marketTypes: string[] }) => Promise<void>;
   onMarketSaved: (market: Market) => void;
   onDeleteMarket: (id: string) => void;
   onVerificationChanged: (collection: VerifiableCollection, id: string, verification: Verification | null) => void;
@@ -53,7 +52,6 @@ const AdminPanel: React.FC<AdminPanelProps> = ({
   onToggleFoundingMember,
   onToggleFeatured,
   onSendMessage,
-  onCreateMarket,
   onMarketSaved,
   onDeleteMarket,
   onVerificationChanged,
@@ -260,7 +258,6 @@ const AdminPanel: React.FC<AdminPanelProps> = ({
           currentUser={currentUser}
           onSaved={onMarketSaved}
           onDelete={onDeleteMarket}
-          onCreate={onCreateMarket}
           onHandCheck={m => setHandCheck({ collection: 'markets', id: m.id })}
         />
       )}

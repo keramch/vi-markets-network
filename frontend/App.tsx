@@ -1069,22 +1069,6 @@ const App: React.FC = () => {
     }
   };
 
-  // HQ › Unclaimed markets › Add a market (T105, T128): an unclaimed market,
-  // public straight away. Throws so the form can show an error.
-  const handleCreateMarketAsAdmin = async (data: { name: string; city: string; address: string; marketTypes: string[] }) => {
-    const created = await api.createMarket({
-      name: data.name,
-      type: 'dates',
-      schedule: { dates: [], startTime: '', endTime: '' },
-      location: { venueName: '', address: data.address, city: data.city, province: 'BC' },
-      marketType: data.marketTypes,
-      status: 'published',
-      organizerId: null,
-    });
-    setMarkets(prev => [...prev, created]);
-    showNotification(`Added ${created.name}.`);
-  };
-
   // HQ edits to a market (the event form saves through the API itself)
   const handleMarketSaved = (saved: Market) => {
     setMarkets(prev => prev.some(m => m.id === saved.id) ? prev.map(m => m.id === saved.id ? saved : m) : [...prev, saved]);
@@ -1634,7 +1618,6 @@ const App: React.FC = () => {
                   onToggleFoundingMember={handleToggleFoundingMember}
                   onToggleFeatured={handleToggleFeatured}
                   onSendMessage={handleSendAdminMessage}
-                  onCreateMarket={handleCreateMarketAsAdmin}
                   onMarketSaved={handleMarketSaved}
                   onDeleteMarket={handleDeleteUnclaimedMarket}
                   onVerificationChanged={handleVerificationChanged}
