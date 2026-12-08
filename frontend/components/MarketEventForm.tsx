@@ -416,14 +416,14 @@ const MarketEventForm: React.FC<MarketEventFormProps> = ({
           </>
         )}
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label htmlFor="market-start-time" className={labelCls}>Start time{isAdmin ? '' : ' *'}</label>
-            <TimeSelect id="market-start-time" className={inputCls} value={startTime} onChange={setStartTime} />
+            <TimeSelect id="market-start-time" label="Start time" className={inputCls} value={startTime} onChange={setStartTime} />
           </div>
           <div>
             <label htmlFor="market-end-time" className={labelCls}>End time{isAdmin ? '' : ' *'}</label>
-            <TimeSelect id="market-end-time" className={inputCls} value={endTime} onChange={setEndTime} />
+            <TimeSelect id="market-end-time" label="End time" className={inputCls} value={endTime} onChange={setEndTime} />
           </div>
         </div>
       </fieldset>
