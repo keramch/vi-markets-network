@@ -259,13 +259,14 @@ export type MemberStatus = 'active' | 'suspended' | 'archived' | 'unclaimed';
 // record back; everyone else gets `verified` (true/false) worked out on the
 // server. For a market, `verified` also covers a check on its organizer.
 // Called "Hand-checked" in HQ; the public wording is still open (OD-17).
-export const VERIFICATION_METHODS = ['invited_by_kera', 'list_match', 'evidence_route', 'vouched', 'other'] as const;
+export const VERIFICATION_METHODS = ['invited_by_kera', 'list_match', 'evidence_route', 'vouched', 'added_in_hq', 'other'] as const;
 export type VerificationMethod = typeof VERIFICATION_METHODS[number];
 export const VERIFICATION_METHOD_LABELS: Record<VerificationMethod, string> = {
   invited_by_kera: 'Invited by Kera',
   list_match: 'Matched against a list',
   evidence_route: 'Evidence checked',
   vouched: 'Vouched for',
+  added_in_hq: 'Added in HQ after looking into it',
   other: 'Other',
 };
 export interface Verification {

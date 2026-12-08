@@ -156,8 +156,17 @@ router.post("/", requireAuth, async (req, res) => {
       createdAt: now,
       updatedAt: now,
     };
-    const docRef = await db.collection("markets").add(data);
-    return res.status(201).json({ id: docRef.id, ...data, verified: isMarketVerified(data, await getOrganizerData(organizerId)) });
+    // An unclaimed market HQ adds starts hand-checked: HQ only adds markets it
+    // has looked into (Kera, Dec 8). Markets added for an organizer don't.
+    const verification = callerIsAdmin && !organizerId
+      ? { status: "verified" as const, method: "added_in_hq" as const, at: now, by: req.user!.uid }
+      : undefined;
+    const stored = verification ? { ...data, verification } : data;
+    const docRef = await db.collection("markets").add(stored);
+    if (verification) {
+      await logVerification({ collection: "markets", recordId: docRef.id, action: "set", by: req.user!.uid, verification, previous: null });
+    }
+    return res.status(201).json({ id: docRef.id, ...stored, verified: isMarketVerified(stored, await getOrganizerData(organizerId)) });
   } catch (err) {
     console.error("Error creating market:", err);
     return res.status(500).json({ error: "Failed to create market" });

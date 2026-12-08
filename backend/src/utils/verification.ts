@@ -5,13 +5,16 @@ import { db } from "../firebase";
 // Stored as `verification` on the record; a missing object means not checked.
 // Only an admin sets or clears it, through routes/verification.ts, and nothing
 // automatic ever sets it (a match against a list is a reason for a person to
-// check, never a check in itself). Separate from foundingMember.
+// check, never a check in itself). The one exception to "only through
+// routes/verification.ts": an unclaimed market an admin adds in HQ starts
+// checked (added_in_hq, Kera Dec 8), because HQ only adds markets it has
+// looked into. That is still a person's check. Separate from foundingMember.
 //
 // Only admins see the record itself. Everyone else gets `verified: true/false`.
 // A market counts as checked if it was checked itself or its organizer was
 // (isMarketVerified). Every change is kept in `verificationLog` (admin only).
 
-export const VERIFICATION_METHODS = ["invited_by_kera", "list_match", "evidence_route", "vouched", "other"] as const;
+export const VERIFICATION_METHODS = ["invited_by_kera", "list_match", "evidence_route", "vouched", "added_in_hq", "other"] as const;
 export type VerificationMethod = typeof VERIFICATION_METHODS[number];
 
 export interface Verification {
