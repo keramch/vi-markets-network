@@ -13,6 +13,7 @@ import ProfileNav from './components/ProfileNav';
 
 import Header from './components/Header';
 import { CheckCircleIcon } from './components/Icons';
+import { PennantIcon } from './components/HandCheckedMark';
 import HomePage from './components/HomePage';
 import OrganizerProfile from './components/OrganizerProfile';
 import VendorProfile from './components/VendorProfile';
@@ -1644,6 +1645,20 @@ const App: React.FC = () => {
             <Route path="/verified" element={<VerifiedPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>}
+      </div>
+      {/* What the pennant means, on every page just above the footer (Kera, Dec 8).
+          Kept on a light band: the rhubarb pennant is only used on light backgrounds. */}
+      <div className="bg-white border-t border-gray-200">
+        <p className="container mx-auto px-4 sm:px-6 lg:px-8 py-4 text-sm text-gray-600 text-center leading-relaxed">
+          <span className="inline-flex align-middle"><PennantIcon size={18} /></span>{' '}
+          <span className="align-middle">
+            <strong className="font-semibold text-brand-text">Hand-checked</strong> listings have been looked into by a real person at VI Markets.
+            We can't guarantee anything, but we've done our best to make sure they're real markets, organizers and vendors.{' '}
+            <button onClick={() => navigate('/terms#hand-checked')} className="text-brand-light-blue font-semibold underline hover:no-underline">
+              What this means →
+            </button>
+          </span>
+        </p>
       </div>
       <footer className="bg-brand-blue text-white">
         <div className="container mx-auto py-8 px-4 sm:px-6 lg:px-8">
