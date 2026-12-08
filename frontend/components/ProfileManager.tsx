@@ -80,10 +80,11 @@ const ProfileManager: React.FC<ProfileManagerProps> = ({
   // Markets I attend — vendor section (staged until save, not part of formData)
   const [searchQuery, setSearchQuery] = useState('');
   const [pendingLinks, setPendingLinks] = useState<{ marketId: string; date: string; name: string; city?: string; status: string }[]>([]);
-  const [pendingNewMarkets, setPendingNewMarkets] = useState<{ name: string; city?: string; address?: string; date: string }[]>([]);
+  const [pendingNewMarkets, setPendingNewMarkets] = useState<{ name: string; city?: string; venueName?: string; address?: string; date: string }[]>([]);
   const [manualFormOpen, setManualFormOpen] = useState(false);
   const [manualName, setManualName] = useState('');
   const [manualCity, setManualCity] = useState('');
+  const [manualVenue, setManualVenue] = useState('');
   const [manualAddress, setManualAddress] = useState('');
   const [manualDate, setManualDate] = useState('');
   const [selectedSearchResult, setSelectedSearchResult] = useState<{ id: string; name: string; city?: string; status: string } | null>(null);
@@ -242,7 +243,7 @@ const ProfileManager: React.FC<ProfileManagerProps> = ({
         for (const pm of pendingNewMarkets) {
           try {
             // Goes up straight away as an unclaimed market, its date marked as from a vendor (T128)
-            const created = await api.addMarketFromVendor({ vendorId: vendor.id, name: pm.name, city: pm.city, address: pm.address, date: pm.date });
+            const created = await api.addMarketFromVendor({ vendorId: vendor.id, name: pm.name, city: pm.city, venueName: pm.venueName, address: pm.address, date: pm.date });
             newMarketEntries.push({ marketId: created.id, date: pm.date, source: 'self' });
           } catch {
             setUploadError('One or more markets could not be created. Your other changes will still be saved.');
@@ -1068,7 +1069,7 @@ const ProfileManager: React.FC<ProfileManagerProps> = ({
                                               onClick={() => {
                                                 setSelectedSearchResult({ id: suggestion.id, name: suggestion.name, city: suggestion.location?.city, status: suggestion.status });
                                                 setManualFormOpen(false);
-                                                setManualName(''); setManualCity(''); setManualAddress(''); setManualDate('');
+                                                setManualName(''); setManualCity(''); setManualVenue(''); setManualAddress(''); setManualDate('');
                                                 setDismissedSuggestionId(null);
                                               }}
                                               className="text-xs font-semibold text-white bg-brand-blue px-3 py-1.5 rounded-md hover:bg-opacity-90"
@@ -1098,6 +1099,26 @@ const ProfileManager: React.FC<ProfileManagerProps> = ({
                                         />
                                       </div>
                                       <div>
+                                        <label className="block text-sm font-medium text-gray-700 mb-1">Venue name</label>
+                                        <input
+                                          type="text"
+                                          value={manualVenue}
+                                          onChange={e => setManualVenue(e.target.value)}
+                                          className="block w-full border border-gray-300 rounded-md shadow-sm py-3 px-3"
+                                          placeholder="e.g. Florence Filberg Centre"
+                                        />
+                                      </div>
+                                      <div>
+                                        <label className="block text-sm font-medium text-gray-700 mb-1">Address</label>
+                                        <input
+                                          type="text"
+                                          value={manualAddress}
+                                          onChange={e => setManualAddress(e.target.value)}
+                                          className="block w-full border border-gray-300 rounded-md shadow-sm py-3 px-3"
+                                          placeholder="e.g. 411 Anderton Ave"
+                                        />
+                                      </div>
+                                      <div>
                                         <label className="block text-sm font-medium text-gray-700 mb-1">City</label>
                                         <input
                                           type="text"
@@ -1105,16 +1126,6 @@ const ProfileManager: React.FC<ProfileManagerProps> = ({
                                           onChange={e => setManualCity(e.target.value)}
                                           className="block w-full border border-gray-300 rounded-md shadow-sm py-3 px-3"
                                           placeholder="e.g. Courtenay"
-                                        />
-                                      </div>
-                                      <div>
-                                        <label className="block text-sm font-medium text-gray-700 mb-1">Venue or street address</label>
-                                        <input
-                                          type="text"
-                                          value={manualAddress}
-                                          onChange={e => setManualAddress(e.target.value)}
-                                          className="block w-full border border-gray-300 rounded-md shadow-sm py-3 px-3"
-                                          placeholder="e.g. 1000 Cliffe Ave"
                                         />
                                       </div>
                                       <div>
@@ -1134,10 +1145,11 @@ const ProfileManager: React.FC<ProfileManagerProps> = ({
                                             setPendingNewMarkets(prev => [...prev, {
                                               name: manualName.trim(),
                                               city: manualCity.trim() || undefined,
+                                              venueName: manualVenue.trim() || undefined,
                                               address: manualAddress.trim() || undefined,
                                               date: manualDate,
                                             }]);
-                                            setManualName(''); setManualCity(''); setManualAddress(''); setManualDate('');
+                                            setManualName(''); setManualCity(''); setManualVenue(''); setManualAddress(''); setManualDate('');
                                             setManualFormOpen(false);
                                             setDismissedSuggestionId(null);
                                           }}
@@ -1149,7 +1161,7 @@ const ProfileManager: React.FC<ProfileManagerProps> = ({
                                           type="button"
                                           onClick={() => {
                                             setManualFormOpen(false);
-                                            setManualName(''); setManualCity(''); setManualAddress(''); setManualDate('');
+                                            setManualName(''); setManualCity(''); setManualVenue(''); setManualAddress(''); setManualDate('');
                                             setDismissedSuggestionId(null);
                                           }}
                                           className="text-sm text-gray-600 px-3 py-2.5 rounded-md hover:bg-gray-100 min-h-[2.75rem]"

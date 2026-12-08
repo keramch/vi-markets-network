@@ -233,7 +233,7 @@ export const setFoundingMember = (userId: string, currentSub: User['subscription
 // A vendor adds a market they'll be at that isn't listed yet: it goes up as an
 // unclaimed market, with their date marked as from a vendor (T128)
 export const addMarketFromVendor = (
-  payload: { vendorId: string; name: string; city?: string; address?: string; date?: string }
+  payload: { vendorId: string; name: string; city?: string; venueName?: string; address?: string; date?: string }
 ): Promise<Market> => {
   return request<Market>("/markets/from-vendor", {
     method: "POST",

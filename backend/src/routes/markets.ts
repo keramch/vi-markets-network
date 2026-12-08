@@ -175,9 +175,9 @@ router.post("/", requireAuth, async (req, res) => {
 
 // POST /markets/from-vendor → a vendor adds a market they'll be at that isn't
 // listed yet. It goes up straight away as an unclaimed market, with the date
-// they gave marked "from a vendor" (T128). body: { vendorId, name, city, address, date }
+// they gave marked "from a vendor" (T128). body: { vendorId, name, city, venueName, address, date }
 router.post("/from-vendor", requireAuth, async (req, res) => {
-  const { vendorId, name, city, address, date } = req.body ?? {};
+  const { vendorId, name, city, venueName, address, date } = req.body ?? {};
   const text = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) : "");
   const cleanName = text(name, 120);
   if (!cleanName) return res.status(400).json({ error: "Please give the market a name." });
@@ -196,7 +196,7 @@ router.post("/from-vendor", requireAuth, async (req, res) => {
       type: "dates",
       schedule: { dates, startTime: "", endTime: "" },
       dateSources: Object.fromEntries(dates.map(d => [d, "vendor"])),
-      location: { venueName: "", address: text(address, 200), city: text(city, 80), province: "BC" },
+      location: { venueName: text(venueName, 120), address: text(address, 200), city: text(city, 80), province: "BC" },
       marketType: [],
       marketTags: [],
       exceptions: [],
