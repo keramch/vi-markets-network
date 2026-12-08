@@ -1,3 +1,4 @@
+import HandCheckedMark from './HandCheckedMark';
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import AddYourMarketButton from './AddYourMarketButton';
@@ -310,7 +311,7 @@ const CalendarView: React.FC<CalendarViewProps> = ({ currentUser, markets: event
         >
           {/* Title */}
           <div className="flex items-start justify-between mb-3">
-            <h2 className="text-xl font-serif text-brand-blue pr-2">{event.name}</h2>
+            <h2 className="text-xl font-serif text-brand-blue pr-2">{event.name}{event.verified && <>{' '}<HandCheckedMark kind="market" size={20} interactive className="ml-0.5" /></>}</h2>
             <button
               onClick={() => setSelectedOcc(null)}
               className="text-gray-400 hover:text-gray-600 flex-shrink-0"

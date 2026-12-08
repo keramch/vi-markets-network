@@ -1,3 +1,4 @@
+import HandCheckedMark from './HandCheckedMark';
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CalendarPlus, Share2, MapPin, ExternalLink } from 'lucide-react';
@@ -139,7 +140,7 @@ const MarketPage: React.FC<MarketPageProps> = ({
                   <img src={market.logoUrl || organizer?.logoUrl} alt="" className="w-16 h-16 rounded-xl object-cover flex-shrink-0" />
                 )}
                 <div className="min-w-0">
-                  <h1 className="font-serif text-3xl sm:text-4xl text-brand-blue leading-tight break-words">{market.name}</h1>
+                  <h1 className="font-serif text-3xl sm:text-4xl text-brand-blue leading-tight break-words">{market.name}{market.verified && <>{' '}<HandCheckedMark kind="market" size={26} interactive className="ml-0.5" /></>}</h1>
                   {place && <p className="mt-1 text-base text-gray-600">{place}</p>}
                 </div>
               </div>

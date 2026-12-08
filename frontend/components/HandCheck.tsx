@@ -6,8 +6,8 @@ import type { VerifiableCollection } from '../services/api.live';
 import Modal from './Modal';
 
 // HQ hand checks (T151): a person at VI Markets checked who is behind a market,
-// organizer or vendor. Admins only. "Hand-checked" is HQ's working name; the
-// public wording is still open (OD-17), and nothing here shows publicly.
+// organizer or vendor. Admins only. The public sees only the pennant mark
+// (HandCheckedMark.tsx, T182), never the method, note, date or who.
 
 const shortDate = (iso?: string) =>
   iso ? new Date(iso).toLocaleDateString('en-CA', { month: 'short', day: 'numeric', year: 'numeric' }) : '';

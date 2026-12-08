@@ -1,3 +1,4 @@
+import HandCheckedMark from './HandCheckedMark';
 import React from 'react';
 import type { Market, Organizer } from '../types';
 import { MapPinIcon, CalendarIcon } from './Icons';
@@ -37,7 +38,7 @@ const MarketCard: React.FC<MarketCardProps> = ({ market, organizer, onSelect, di
         </div>
       )}
       <div className="p-3 flex flex-col flex-grow w-full">
-        <h3 className="text-base font-serif text-brand-blue mb-1.5 leading-tight break-words">{market.name}</h3>
+        <h3 className="text-base font-serif text-brand-blue mb-1.5 leading-tight break-words">{market.name}{market.verified && <>{' '}<HandCheckedMark kind="market" size={16} /></>}</h3>
 
         {(city || distance !== undefined) && (
           <p className="flex items-center text-gray-600 mb-1 text-sm min-w-0">

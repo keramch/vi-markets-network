@@ -1,3 +1,4 @@
+import HandCheckedMark from './HandCheckedMark';
 
 
 import React, { useState } from 'react';
@@ -207,7 +208,7 @@ const VendorProfile: React.FC<VendorProfileProps> = ({
                       <RibbonIcon className="w-5 h-5" />
                     </span>
                   )}
-                  <h1 className="text-3xl font-serif font-extrabold text-brand-blue">{vendor.name}</h1>
+                  <h1 className="text-3xl font-serif font-extrabold text-brand-blue">{vendor.name}{vendor.verified && <>{' '}<HandCheckedMark kind="vendor" size={24} interactive className="ml-0.5" /></>}</h1>
                 </div>
                 {((vendor.vendorTypes?.length ?? 0) > 0 || vendor.city) && (
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 mt-2 justify-start">

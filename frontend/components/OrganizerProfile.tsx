@@ -1,3 +1,4 @@
+import HandCheckedMark from './HandCheckedMark';
 import React, { useState } from 'react';
 import { getVendorTypes } from '../utils';
 import type { SpamGuardFields } from './SpamGuard';
@@ -223,7 +224,7 @@ const OrganizerProfile: React.FC<OrganizerProfileProps> = ({
                       <RibbonIcon className="w-5 h-5" />
                     </span>
                   )}
-                  <h1 className="text-3xl font-serif font-extrabold text-brand-blue">{organizer.name}</h1>
+                  <h1 className="text-3xl font-serif font-extrabold text-brand-blue">{organizer.name}{organizer.verified && <>{' '}<HandCheckedMark kind="organizer" size={24} interactive className="ml-0.5" /></>}</h1>
                 </div>
                 {((organizer.marketTypes?.length ?? 0) > 0 || place) && (
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 mt-2 justify-start">

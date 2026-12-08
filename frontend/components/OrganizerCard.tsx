@@ -1,3 +1,4 @@
+import HandCheckedMark from './HandCheckedMark';
 
 import React from 'react';
 import type { Organizer } from '../types';
@@ -59,7 +60,7 @@ const OrganizerCard: React.FC<OrganizerCardProps> = ({ organizer: market, onSele
       )}
       <img className="w-full h-36 object-cover" src={imageSrc} alt={market.name} />
       <div className="p-3 flex flex-col flex-grow">
-        <h3 className="text-base font-serif text-brand-blue mb-1.5 leading-tight">{market.name}</h3>
+        <h3 className="text-base font-serif text-brand-blue mb-1.5 leading-tight">{market.name}{market.verified && <>{' '}<HandCheckedMark kind="organizer" size={16} /></>}</h3>
 
         {(city || distance !== undefined) && (
           <div className="flex items-center text-gray-500 mb-1">

@@ -1,3 +1,4 @@
+import HandCheckedMark from './HandCheckedMark';
 import React from "react";
 import { vendorTypeLabel } from '../utils';
 import { AwardIcon, TagIcon, StarIcon, MapPinIcon } from "./Icons";
@@ -50,7 +51,7 @@ const VendorCard: React.FC<VendorCardProps> = ({
 
       <div className={`p-3 ${compact ? "flex-1" : ""}`}>
         <h3 className="text-base text-brand-blue font-serif mb-1 leading-tight">
-          {vendor.name}
+          {vendor.name}{vendor.verified && <>{' '}<HandCheckedMark kind="vendor" size={16} /></>}
         </h3>
 
         {vendor.description && !compact && (

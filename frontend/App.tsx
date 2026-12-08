@@ -432,6 +432,8 @@ const App: React.FC = () => {
   const footerSpamGuard = useSpamGuard();
 
   useEffect(() => {
+    // A link to a section (/terms#hand-checked) scrolls there instead (T182)
+    if (location.hash) return;
     window.scrollTo(0, 0);
   }, [location.pathname]);
 

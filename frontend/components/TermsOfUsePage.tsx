@@ -1,7 +1,16 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 
 const TermsOfUsePage: React.FC = () => {
   const email = <a href="mailto:hello@vimarkets.ca" className="text-brand-blue hover:underline">hello@vimarkets.ca</a>;
+
+  // /terms#hand-checked (the hand-checked mark's "What this means", T182)
+  // opens at that section
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (!hash) return;
+    document.getElementById(hash.slice(1))?.scrollIntoView();
+  }, [hash]);
 
   return (
     <main className="min-h-screen bg-brand-cream">
@@ -106,7 +115,7 @@ const TermsOfUsePage: React.FC = () => {
         </section>
 
         <section className="mb-10">
-          <h2 className="text-2xl font-serif text-brand-blue mb-4">Hand-Checked Listings</h2>
+          <h2 id="hand-checked" className="text-2xl font-serif text-brand-blue mb-4 scroll-mt-24">Hand-Checked Listings</h2>
           <p className="text-gray-700 leading-relaxed mb-4">
             Markets, organizers, and vendors labelled "hand-checked" have been reviewed by a VI Markets administrator, who has taken reasonable steps to confirm who is behind the listing, for example by knowing them personally, matching them against a public list, or reviewing information they provided. Once an organizer has been hand-checked, the markets they run are labelled hand-checked too.
           </p>

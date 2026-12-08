@@ -1,3 +1,4 @@
+import HandCheckedMark from './HandCheckedMark';
 import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import type {
   Organizer,
@@ -280,18 +281,18 @@ const HomePage: React.FC<HomePageProps> = ({
   // Newest markets, organizers and vendors. A market only shows while it has a
   // date coming up, so past ones drop off (T134).
   const whatsNewItems = useMemo(() => {
-    const allItems: { id: string; name: string; type: "market" | "organizer" | "vendor"; image?: string; added: string }[] = [
+    const allItems: { id: string; name: string; type: "market" | "organizer" | "vendor"; image?: string; added: string; verified?: boolean }[] = [
       ...activeMarkets.filter((m) => nextOccurrence(m) !== null).map((m) => ({
-        id: m.id, name: m.name, type: "market" as const,
+        id: m.id, name: m.name, type: "market" as const, verified: m.verified,
         image: m.posterUrl || m.logoUrl || (m.organizerId ? organizerById.get(m.organizerId)?.logoUrl : undefined),
         added: m.createdAt ?? "",
       })),
       ...activeOrganizers.map((o) => ({
-        id: o.id, name: o.name, type: "organizer" as const,
+        id: o.id, name: o.name, type: "organizer" as const, verified: o.verified,
         image: o.logoUrl || o.photos?.[0], added: o.joinDate ?? "",
       })),
       ...activeVendors.map((v) => ({
-        id: v.id, name: v.name, type: "vendor" as const,
+        id: v.id, name: v.name, type: "vendor" as const, verified: v.verified,
         image: v.logoUrl || v.photos?.[0], added: v.joinDate ?? "",
       })),
     ];
@@ -837,7 +838,7 @@ const HomePage: React.FC<HomePageProps> = ({
                           <span className={`text-xs font-semibold uppercase tracking-wide ${item.type === "market" ? "text-brand-gold" : item.type === "organizer" ? "text-brand-violet" : "text-brand-light-blue"}`}>
                             {item.type === "market" ? "Market" : item.type === "organizer" ? "Organizer" : "Vendor"}
                           </span>
-                          <p className="text-sm font-bold text-brand-blue truncate leading-tight">{item.name}</p>
+                          <p className="flex items-center gap-1 text-sm font-bold text-brand-blue leading-tight"><span className="truncate">{item.name}</span>{item.verified && <HandCheckedMark kind={item.type} size={15} />}</p>
                           {joinLabel && <p className="text-xs text-gray-400 mt-0.5">{joinLabel}</p>}
                         </div>
                       </div>
