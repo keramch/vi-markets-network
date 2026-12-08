@@ -135,8 +135,11 @@ const OrganizerHub: React.FC<OrganizerHubProps> = ({
   // Their organizer page isn't public yet (T140): set it up from the profile editor
   const pageHidden = !!organizer.pageHidden;
   // Suspended by HQ (T167): the server refuses their changes, so say so and
-  // take away the buttons instead of letting them find out on save
-  const isClosed = !adminView && (organizer.status === 'suspended' || organizer.status === 'archived');
+  // take away the buttons instead of letting them find out on save. Admins are
+  // never closed, matching the server (isAdminUser comes before ownsListing)
+  // and ProfileManager: the admin's own organizer page is archived on purpose
+  // to hide it (T036), which must not lock HQ out of My Markets.
+  const isClosed = !adminView && !currentUser.isAdmin && (organizer.status === 'suspended' || organizer.status === 'archived');
 
   // ── edit handlers ────────────────────────────────────────────────────────────
 
