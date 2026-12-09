@@ -812,8 +812,21 @@ const HomePage: React.FC<HomePageProps> = ({
                 >
                   {whatsNewItems.map((item) => {
                     const imageSrc = item.image;
-                    // No date on the card (Kera, Dec 9): the date added read like
-                    // the market's date. `added` still sets the order.
+                    // "Added 3 days ago" rather than a date (Kera, Dec 9): a plain
+                    // date read like the market's own date.
+                    const addedLabel = (() => {
+                      const t = new Date(item.added).getTime();
+                      if (!item.added || isNaN(t)) return null;
+                      const days = Math.floor((Date.now() - t) / 86_400_000);
+                      if (days < 1) return 'Added today';
+                      if (days < 2) return 'Added yesterday';
+                      if (days < 7) return `Added ${days} days ago`;
+                      const weeks = Math.floor(days / 7);
+                      if (days < 30) return `Added ${weeks} week${weeks > 1 ? 's' : ''} ago`;
+                      const months = Math.floor(days / 30);
+                      if (days < 365) return `Added ${months} month${months > 1 ? 's' : ''} ago`;
+                      return 'Added over a year ago';
+                    })();
                     return (
                       <div
                         key={`${item.type}-${item.id}`}
@@ -834,7 +847,8 @@ const HomePage: React.FC<HomePageProps> = ({
                           <span className={`text-xs font-semibold uppercase tracking-wide ${item.type === "market" ? "text-brand-gold" : item.type === "organizer" ? "text-brand-violet" : "text-brand-light-blue"}`}>
                             {item.type === "market" ? "Market" : item.type === "organizer" ? "Organizer" : "Vendor"}
                           </span>
-                          <p className="flex items-center gap-1 text-sm font-bold text-brand-blue leading-tight"><span className="truncate">{item.name}</span>{item.verified && <HandCheckedMark kind={item.type} size={15} />}</p>                        </div>
+                          <p className="flex items-center gap-1 text-sm font-bold text-brand-blue leading-tight"><span className="truncate">{item.name}</span>{item.verified && <HandCheckedMark kind={item.type} size={15} />}</p>
+                          {addedLabel && <p className="text-sm text-gray-500 mt-0.5">{addedLabel}</p>}                        </div>
                       </div>
                     );
                   })}
