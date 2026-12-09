@@ -812,12 +812,8 @@ const HomePage: React.FC<HomePageProps> = ({
                 >
                   {whatsNewItems.map((item) => {
                     const imageSrc = item.image;
-                    const joinLabel = (() => {
-                      const parts = (item.added || '').slice(0, 10).split('-').map(Number);
-                      if (parts.length !== 3 || parts.some(isNaN)) return null;
-                      return new Date(parts[0], parts[1] - 1, parts[2])
-                        .toLocaleDateString('en-CA', { month: 'short', day: 'numeric', year: 'numeric' });
-                    })();
+                    // No date on the card (Kera, Dec 9): the date added read like
+                    // the market's date. `added` still sets the order.
                     return (
                       <div
                         key={`${item.type}-${item.id}`}
@@ -838,9 +834,7 @@ const HomePage: React.FC<HomePageProps> = ({
                           <span className={`text-xs font-semibold uppercase tracking-wide ${item.type === "market" ? "text-brand-gold" : item.type === "organizer" ? "text-brand-violet" : "text-brand-light-blue"}`}>
                             {item.type === "market" ? "Market" : item.type === "organizer" ? "Organizer" : "Vendor"}
                           </span>
-                          <p className="flex items-center gap-1 text-sm font-bold text-brand-blue leading-tight"><span className="truncate">{item.name}</span>{item.verified && <HandCheckedMark kind={item.type} size={15} />}</p>
-                          {joinLabel && <p className="text-xs text-gray-400 mt-0.5">{joinLabel}</p>}
-                        </div>
+                          <p className="flex items-center gap-1 text-sm font-bold text-brand-blue leading-tight"><span className="truncate">{item.name}</span>{item.verified && <HandCheckedMark kind={item.type} size={15} />}</p>                        </div>
                       </div>
                     );
                   })}
