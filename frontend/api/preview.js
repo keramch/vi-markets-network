@@ -11,7 +11,7 @@
 const SITE_CARD = {
   title: 'VI Markets Network — Find Local Markets & Vendors on Vancouver Island',
   description: 'Discover farmers markets, artisan fairs, and local vendors across Vancouver Island and the Gulf Islands.',
-  image: 'https://vimarkets.ca/share-card-2026-12.png',
+  image: 'https://vimarkets.ca/share-card-2026-12-2x.png',
 };
 
 const escapeHtml = (s) =>
