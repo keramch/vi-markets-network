@@ -6,7 +6,6 @@ import type {
   Coordinates,
   MarketCategory,
   VendorType,
-  Review,
   Market,
   User,
 } from "../types";
@@ -241,41 +240,30 @@ const HomePage: React.FC<HomePageProps> = ({
 
   const activeTagCount = selectedVendorTags.length;
 
+  // Featured grid (T186, Kera Dec 9, option B): a fresh random draw on every
+  // visit from active organizers and vendors that have a picture, so everyone
+  // with a picture gets an equal turn. A stand-in until paid Featured (T021,
+  // docs/featured-spec.md): anyone marked isFeatured still goes first.
   const featuredItems = useMemo(() => {
-    const getApprovedRating = (reviews: Review[]) => {
-      const approved = (reviews || []).filter(r => r.status === 'approved');
-      if (approved.length === 0) return 0;
-      return approved.reduce((acc, r) => acc + r.rating, 0) / approved.length;
+    const shuffle = <T,>(list: T[]): T[] => {
+      const a = [...list];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
     };
+    const hasPicture = (d: Organizer | Vendor) =>
+      Boolean(d.headerPhotoUrl || d.photos?.[0] || d.logoUrl);
 
-    const allActive = [
+    const pool = [
       ...activeOrganizers.map(m => ({ type: "organizer" as const, data: m as Organizer })),
       ...activeVendors.map(v => ({ type: "vendor" as const, data: v as Vendor })),
-    ];
+    ].filter(item => hasPicture(item.data));
 
-    // Tier 1: explicitly featured, shuffled
-    const tier1 = allActive
-      .filter(item => item.data.isFeatured === true)
-      .sort(() => Math.random() - 0.5);
-
-    // Tier 2: at least 1 approved review, sorted by rating desc, shuffled within same rating
-    const tier2 = allActive
-      .filter(item => (item.data.reviews || []).some(r => r.status === 'approved'))
-      .sort((a, b) => {
-        const diff = getApprovedRating(b.data.reviews) - getApprovedRating(a.data.reviews);
-        return diff !== 0 ? diff : Math.random() - 0.5;
-      });
-
-    // Tier 3: no approved reviews, sorted by joinDate descending
-    const tier3 = allActive
-      .filter(item => !(item.data.reviews || []).some(r => r.status === 'approved'))
-      .sort((a, b) => new Date(b.data.joinDate).getTime() - new Date(a.data.joinDate).getTime());
-
-    const uniqueItems = Array.from(
-      new Map([...tier1, ...tier2, ...tier3].map(item => [item.data.id, item])).values()
-    );
-
-    return uniqueItems.slice(0, FEATURED_COUNT);
+    const paid = shuffle(pool.filter(item => item.data.isFeatured === true));
+    const rest = shuffle(pool.filter(item => item.data.isFeatured !== true));
+    return [...paid, ...rest].slice(0, FEATURED_COUNT);
   }, [activeOrganizers, activeVendors]);
 
   // Newest markets, organizers and vendors. A market only shows while it has a
