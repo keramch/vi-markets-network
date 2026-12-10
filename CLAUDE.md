@@ -143,7 +143,7 @@ firestore.rules, storage.rules
 
 ## Design rules
 
-- No text smaller than 14px anywhere.
+- No text smaller than 14px anywhere, except small metadata under a title (e.g. "Added 3 days ago" on What's New cards), which may be 12px so it doesn't compete with the title (Kera, Dec 9, 2026).
 - `font-serif` now maps to Hanken Grotesk (the name is misleading; rename is scheduled for post-beta cleanup). Always render at weight 800.
 - On dark backgrounds, always use `brand-teal-light`, never `brand-light-blue` or `brand-blue`, for text.
 - Kera wants labels on every form field, not placeholders.

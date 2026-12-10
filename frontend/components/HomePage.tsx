@@ -848,7 +848,7 @@ const HomePage: React.FC<HomePageProps> = ({
                             {item.type === "market" ? "Market" : item.type === "organizer" ? "Organizer" : "Vendor"}
                           </span>
                           <p className="flex items-center gap-1 text-sm font-bold text-brand-blue leading-tight"><span className="truncate">{item.name}</span>{item.verified && <HandCheckedMark kind={item.type} size={15} />}</p>
-                          {addedLabel && <p className="text-sm text-gray-500 mt-0.5">{addedLabel}</p>}                        </div>
+                          {addedLabel && <p className="text-xs text-gray-500 mt-0.5">{addedLabel}</p>}                        </div>
                       </div>
                     );
                   })}
