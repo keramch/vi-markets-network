@@ -45,6 +45,10 @@
       "destination": "/api/preview?path=/vendors/:slug"
     },
     {
+      "source": "/sitemap.xml",
+      "destination": "https://vi-markets-network.onrender.com/sitemap.xml"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
