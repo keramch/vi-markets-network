@@ -134,10 +134,12 @@ router.post("/webhook", express.raw({ type: "application/json" }), async (req, r
       });
     } catch (err) {
       console.error("Stripe webhook: failed to update user subscription for uid", uid, err);
-      // Return 200 so Stripe does not retry — error is logged for manual recovery
+      // An error status makes Stripe try again later (for up to 3 days). Safe,
+      // because a payment already counted is skipped above.
+      return res.sendStatus(500);
     }
 
-    // Already counted, or the save failed: don't tell Brevo about a term that isn't there
+    // Already counted: there's no new term to tell Brevo about
     if (!termDate) return res.sendStatus(200);
 
     const contactEmail = session.customer_details?.email;
