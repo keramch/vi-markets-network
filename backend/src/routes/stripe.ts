@@ -1,6 +1,7 @@
 import express, { Router } from "express";
 import Stripe from "stripe";
 import { db, auth } from "../firebase";
+import { nextTermEnds } from "../utils/membership";
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, { apiVersion: "2026-06-24.dahlia" });
 
@@ -92,11 +93,6 @@ router.post("/webhook", express.raw({ type: "application/json" }), async (req, r
       return res.sendStatus(200);
     }
 
-    const base = new Date();
-    const termDate = new Date(base);
-    termDate.setMonth(termDate.getMonth() + (billingCycle === "6month" ? 6 : 12));
-    const termEnds = termDate.toISOString();
-
     const stripeCustomerId =
       (typeof session.customer === "string" ? session.customer : null) ??
       session.customer_details?.email ??
@@ -105,24 +101,44 @@ router.post("/webhook", express.raw({ type: "application/json" }), async (req, r
     const stripePaymentId =
       typeof session.payment_intent === "string" ? session.payment_intent : null;
 
+    const months = billingCycle === "6month" ? 6 : 12;
+    let termDate: Date | null = null;
+
     try {
-      await db.collection("users").doc(uid).set(
-        {
-          subscription: {
-            tier: "pro",
-            billingCycle,
-            termEnds,
-            introRate: true,
-            stripeCustomerId,
-            stripePaymentId,
+      const userRef = db.collection("users").doc(uid);
+      // Read and write together: the new term is added to the current one, so
+      // the same payment must never be counted twice (Stripe can redeliver).
+      termDate = await db.runTransaction(async tx => {
+        const current = (await tx.get(userRef)).data()?.subscription;
+        const counted: string[] = current?.stripeSessionIds ?? [];
+        if (counted.includes(session.id) || (stripePaymentId && current?.stripePaymentId === stripePaymentId)) {
+          return null;
+        }
+        const ends = nextTermEnds(current, months);
+        tx.set(
+          userRef,
+          {
+            subscription: {
+              tier: "pro",
+              billingCycle,
+              termEnds: ends.toISOString(),
+              introRate: true,
+              stripeCustomerId,
+              stripePaymentId,
+              stripeSessionIds: [...counted, session.id],
+            },
           },
-        },
-        { merge: true }
-      );
+          { merge: true }
+        );
+        return ends;
+      });
     } catch (err) {
       console.error("Stripe webhook: failed to update user subscription for uid", uid, err);
       // Return 200 so Stripe does not retry — error is logged for manual recovery
     }
+
+    // Already counted, or the save failed: don't tell Brevo about a term that isn't there
+    if (!termDate) return res.sendStatus(200);
 
     const contactEmail = session.customer_details?.email;
     if (contactEmail) {

@@ -29,6 +29,17 @@ export function isProActive(subscription: Record<string, any> | null | undefined
   return Number.isNaN(ends) ? false : ends > now;
 }
 
+// When a newly bought one-time term ends (T157). It starts when the term the
+// member has already paid for runs out, so renewing early loses no days; with
+// nothing left to run, it starts now.
+export function nextTermEnds(subscription: Record<string, any> | null | undefined, months: number, now = new Date()): Date {
+  const hasPro = subscription?.tier === "pro" || subscription?.tier === "superPro";
+  const paidUntil = hasPro ? Date.parse(subscription?.termEnds) : NaN;
+  const ends = new Date(paidUntil > now.getTime() ? paidUntil : now.getTime());
+  ends.setMonth(ends.getMonth() + months);
+  return ends;
+}
+
 export async function userHasPro(uid: string): Promise<boolean> {
   const doc = await db.collection("users").doc(uid).get();
   return isProActive(doc.data()?.subscription);
